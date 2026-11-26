@@ -15,7 +15,7 @@ A worktree's test results count only if the suite is isolated (see **Scratch dir
 
 Each subagent's prompt adds:
 
-- Read the contract and `shared/test-runs.md` (the lead gives their absolute paths) to find the story's targeted set and whether it needs a deferred full run (the lead takes that run as `test-runs.md` gives); when the worktree's results count, it takes its targeted run, as any other story does.
+- Read the contract and `shared/test-runs.md` (the lead gives their absolute paths) to find the story's targeted set and whether it needs a deferred full run (the lead takes that run as `test-runs.md` gives); when the worktree's results count, it takes its targeted run, as any other story does, in the foreground; a run that reaches the foreground limit is left to the lead's run after merging (`watch.md`).
 - Set up the worktree first. Install dependencies from the lock file (`composer install`, `npm ci`); never symlink `vendor/` or `node_modules/`, since Composer's autoloader would then load the lead's code. Copy from the lead's checkout the gitignored files its tests need (`.env`, local settings), pointed at test resources.
 - Start no server, run no migrations or seeders against a real database, call no real service, and leave the epic doc alone.
 - When the worktree's test results count (above), take the story's red pass (step 4), with the reds the contract's **Reds a criterion takes** gives each criterion, before committing: its directory is at the same path in the main repository's common directory, with the worktree in its `tree` file, and it is gone when the commit is made. Otherwise write code only; the lead takes the pass after merging.

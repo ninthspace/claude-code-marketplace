@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.22.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.23.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -488,7 +488,7 @@
 <pre><code>/cpm-next:do 1</code></pre>
     <p class="small dim">With a story number and no epic, <code>do</code> uses the lowest-numbered In Progress epic, else the lowest-numbered epic with nothing started.</p>
     <ol class="steps">
-      <li>Before the first story it restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and runs the full suite once to record a baseline. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
+      <li>Before the first story it restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and runs the full suite once to record a baseline. A run an earlier session left going is picked up from its record, and any run still going after 5 minutes gets a one-line progress report, then more at an interval set by how long that run took before, until it ends. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
       <li>Sets the story <code>In Progress</code>, noting the cpm-next version in a <code>**Started**</code> line, and, with <code>cpm-next-models</code>, sets the story's effort. Before any test, it tries each claim a criterion makes about something outside your code (a browser API, a third-party library, the operating system) against the real thing and records what it saw in a <code>**Probed**</code> line; a criterion the probe contradicts is corrected, or asked about, before building.</li>
       <li>For a story <code>plan</code> marked <code>**Independent tests**: due</code>, starts the <code>test-writer</code> agent, which writes the story's acceptance tests from the spec and the source's real sample before any code exists. <code>do</code> runs them first, counting a failure against a boundary that already answered as that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
       <li>Builds it task by task, following the project's existing conventions.</li>

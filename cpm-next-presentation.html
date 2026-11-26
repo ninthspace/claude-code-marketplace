@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.22.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.23.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -507,7 +507,7 @@
           <li>Critical and Warning findings are fixed wherever the mistake occurs, each with a test; suggestions are not.</li>
           <li>A later audit checks only the earlier findings and the fix code. Attended runs allow a third audit after a Critical; unattended runs allow five, stopping early if fixes do not converge. A story still failing the last audit is blocked, with each unresolved finding recorded.</li>
           <li>Stories that share no files or runtime state are built in parallel. <code>--parallel</code> gives stories that share files their own git worktrees.</li>
-          <li>The baseline is one full run. A story runs the tests that reach its change; a wide change or a closing epic runs the full suite once, after its audit (before it when every changed file calls for one), and there is no full run at the end.</li>
+          <li>The baseline is one full run. A story runs the tests that reach its change; a wide change or a closing epic runs the full suite once, after its audit (before it when every changed file calls for one), and there is no full run at the end. A long run is watched: a one-line progress report 5 minutes in, then every sixth of its expected length (5 to 15 minutes), until it ends; a runner whose full run takes over 10 minutes is split into its own declared suites or projects.</li>
         </ul>
       </div>
     </div>
@@ -632,7 +632,7 @@
       <div class="card ok">
         <h3>Otherwise it keeps going</h3>
         <ul class="plain">
-          <li>No pauses to summarise progress, offer to carry on, or report that a story finished.</li>
+          <li>No pauses to summarise progress, offer to carry on, or report that a story finished. The one exception: while a watched test run goes on and nothing else can, it ends its turn on the run's progress report, and the next report resumes it.</li>
           <li>In an unattended <code>do all</code> or <code>do all {spec}</code> run, the first two cases mark the story blocked and work moves on, and a story gets up to five audits. A destructive action always stops the run.</li>
           <li>Commits, branches and pushes are left to you. Only <code>--parallel</code> commits and merges, locally, and never pushes.</li>
         </ul>
