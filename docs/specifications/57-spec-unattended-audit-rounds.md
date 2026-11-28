@@ -1,6 +1,7 @@
 # Spec: More audit rounds in unattended runs
 
 **Date**: 2026-11-12  
+**Amended**: 2026-11-28 — replaced by spec 61 (`docs/specifications/61-spec-fewer-rounds-and-handoffs.md`) FR2: the five-audit cap for unattended runs, the attended third audit after a Critical, and the **Repeat** and **Rising count** stops give way to audits until a pass, at most four, the same attended or not; this spec's round records, resume and whole-story audits after a pass stay  
 **Amended**: review 14 (docs/reviews/14-review-unattended-audit-rounds.md) and the user's decision — a blocked story's round record is kept until the story closes, so a story settled at **Finishing** continues its count and dismissals (FR3); a whole-story audit after a pass always runs and counts, and its findings are fixed only while the count is under the run's cap (FR8) (2026-11-12)  
 **Source**: conversation (2026-11-12): in the spec 56 `do all` run three stories were blocked after a second audit returned only a Warning, and each time the user chose to fix it and audit a third time, which passed; the user's decisions (2026-11-12): many more audit rounds in unattended runs, capped at five, attended runs unchanged
 

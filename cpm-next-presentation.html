@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.23.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.24.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -478,12 +478,12 @@
 
         <rect class="box" x="276" y="320" width="134" height="92" rx="8"/>
         <text class="tx-b" x="288" y="342">Fix needed</text>
-        <text class="tx-d" x="288" y="362">fix at high effort,</text>
+        <text class="tx-d" x="288" y="362">fix at its effort,</text>
         <text class="tx-d" x="288" y="380">test and red each,</text>
         <text class="tx-d" x="288" y="398">audit the fixes</text>
 
         <rect class="box-stop" x="276" y="440" width="134" height="56" rx="8"/>
-        <text class="tx-b" x="288" y="464">Still failing</text>
+        <text class="tx-b" x="288" y="464">4th: a Critical</text>
         <text class="tx-d" x="288" y="484">Not met; blocked</text>
 
         <line class="ln" x1="130" y1="66" x2="130" y2="90" marker-end="url(#ah)"/>
@@ -495,18 +495,17 @@
         <line class="ln" x1="250" y1="360" x2="274" y2="360" marker-end="url(#ah)"/>
         <path class="ln" d="M343,412 L343,438" marker-end="url(#ah)"/>
         <path class="ln" d="M276,390 L253,390" marker-end="url(#ah)"/>
-        <text class="tx-d" x="10" y="526">Attended: third after a Critical. Unattended: five.</text>
+        <text class="tx-d" x="10" y="526">Up to four audits, attended or not.</text>
         <text class="tx-d" x="10" y="546">After closing, do re-reads the story before the next one.</text>
       </svg>
       <div>
         <ul class="plain">
           <li>A story starts only once its blockers are audited. Before any test, do tries each claim a criterion makes about something outside the repository's code (a browser API, a library, the operating system) against the real thing and records it on a <code>**Probed**</code> line; a claim the probe contradicts is settled before building.</li>
-          <li>A story <code>plan</code> marked <code>**Independent tests**: due</code> first gets its acceptance tests from the <code>test-writer</code> agent, written from the spec and the real sample in its <code>## Data Sources</code> before any code; <code>do</code> runs them first, a failure against a boundary that already answered being that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
+          <li>A story <code>plan</code> marked <code>**Independent tests**: due</code> first gets its acceptance tests from the <code>test-writer</code> agent, written from the spec and any real sample in its <code>## Data Sources</code> before any code; <code>do</code> runs them first, a failure against a boundary that already answered being that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
           <li>A criterion without its own Evidence line is not met.</li>
-          <li>Before the audit, do checks the story as the auditor will: unexpected inputs, the words it wrote, the tests (a targeted run; a wide-reaching change takes its full run after the audit, or before it when every changed file calls for one), then the reds.</li>
+          <li>Before the audit, do reads the story through the auditor's own checks: the diff (defects, scope, conventions, unexpected inputs, the words it wrote) before the tests, then the tests (a targeted run; a wide-reaching change takes its full run after the audit, or before it when every changed file calls for one), then the reds, then the evidence and tests once the reds are written.</li>
           <li>Critical and Warning findings are fixed wherever the mistake occurs, each with a test; suggestions are not.</li>
-          <li>A later audit checks only the earlier findings and the fix code. Attended runs allow a third audit after a Critical; unattended runs allow five, stopping early if fixes do not converge. A story still failing the last audit is blocked, with each unresolved finding recorded.</li>
-          <li>Stories that share no files or runtime state are built in parallel. <code>--parallel</code> gives stories that share files their own git worktrees.</li>
+          <li>A later audit checks only the earlier findings and the fix code. A story is audited until an audit passes, at most four times, attended or not. When the fourth holds a Critical, the story is blocked, with each finding recorded; when it holds Warnings only, they are fixed and the story closes with no audit after them.</li>          <li>Stories that share no files or runtime state are built in parallel. <code>--parallel</code> gives stories that share files their own git worktrees.</li>
           <li>The baseline is one full run. A story runs the tests that reach its change; a wide change or a closing epic runs the full suite once, after its audit (before it when every changed file calls for one), and there is no full run at the end. A long run is watched: a one-line progress report 5 minutes in, then every sixth of its expected length (5 to 15 minutes), until it ends; a runner whose full run takes over 10 minutes is split into its own declared suites or projects.</li>
         </ul>
       </div>
@@ -536,7 +535,7 @@
         <ul class="plain">
           <li>Once the tests pass, do takes all of a story's reds in one pass: undo the lines a test covers, or mutate one, and run that test.</li>
           <li>The failure must come from the cited assertion. A missing class or route is an error, not a red.</li>
-          <li>A criterion offering alternatives with "or", or naming a control, takes a red for each. A red breaks the real code, not a test double in its place unless the criterion names it; a test that cannot be made to fail there is fixed before the pass starts again.</li>
+          <li>A criterion takes one red, plus one for its control when it names one, marked <code>[control]</code>; alternatives joined with "or" take none of their own. A red breaks the real code, not a test double in its place unless the criterion names it; a test that cannot be made to fail there is fixed before the pass starts again.</li>
           <li>Files are copied to <code>.git/cpm-next/scratch/</code> first and copied back, never reset with git. A manifest checked before and after shows every file came back, so nothing is re-run.</li>
           <li>Behaviour the code already had, proved by an unchanged test, records <code>existing</code> instead.</li>
           <li>While a pass is open, a commit guard refuses <code>git commit</code>. The next run restores a stopped pass first.</li>
@@ -611,7 +610,7 @@
         <tr><td><code>low</code></td><td>Mechanical edits: a config value, a copy change, a rename. A fully determined low story may go to Haiku.</td></tr>
       </tbody>
     </table>
-    <p class="dim small" style="margin-top:12px">With the <code>cpm-next-models</code> mod, do builds each story at its effort, raises it to high (or xhigh) for a fix after a failed audit, and holds a <code>do all</code> run at medium, with no story built below it. Without the mod, do builds at the session's effort.</p>
+    <p class="dim small" style="margin-top:12px">With the <code>cpm-next-models</code> mod, do builds each story at its effort, builds a fix after a failed audit at that same effort, and holds a <code>do all</code> run at medium, with no story built below it. Without the mod, do builds at the session's effort.</p>
   </div>
 </section>
 
@@ -633,7 +632,7 @@
         <h3>Otherwise it keeps going</h3>
         <ul class="plain">
           <li>No pauses to summarise progress, offer to carry on, or report that a story finished. The one exception: while a watched test run goes on and nothing else can, it ends its turn on the run's progress report, and the next report resumes it.</li>
-          <li>In an unattended <code>do all</code> or <code>do all {spec}</code> run, the first two cases mark the story blocked and work moves on, and a story gets up to five audits. A destructive action always stops the run.</li>
+          <li>In an unattended <code>do all</code> or <code>do all {spec}</code> run, the first two cases mark the story blocked and work moves on, and a story gets up to four audits, as in an attended run. A destructive action always stops the run.</li>
           <li>Commits, branches and pushes are left to you. Only <code>--parallel</code> commits and merges, locally, and never pushes.</li>
         </ul>
       </div>
@@ -670,7 +669,7 @@
         <p>From the <code>cpm-next-progress</code> mod. A private claude.ai page showing a spec's stories as a table grouped by phase, with a story waiting on your check shown as Waiting on input, the decisions that need you counted on each row, and the selected row's detail beside the table. The mod keeps it in step with the epic docs. Anyone it is shared with can read it.</p>
       </div>
     </div>
-    <div class="note"><strong>Every do run ends with three headings:</strong> Needs you (what waits on your action or decision), Changed (stories completed, files touched, full and targeted runs, each story's audit count, test result against the baseline) and Found (anything surprising, and stories that passed at their fourth or fifth audit or were stopped early).</div>
+    <div class="note"><strong>Every do run ends with three headings:</strong> Needs you (what waits on your action or decision), Changed (stories completed, files touched, full and targeted runs, each story's audit count, any story that closed on its last audit's fixed Warnings, test result against the baseline) and Found (anything surprising).</div>
   </div>
 </section>
 

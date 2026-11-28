@@ -1,6 +1,7 @@
 # Spec: Lessons learned in one repository reach cpm-next
 
 **Date**: 2026-11-15  
+**Amended**: 2026-11-28 — replaced by spec 61 (`docs/specifications/61-spec-fewer-rounds-and-handoffs.md`) FR4: FR1's red per alternative joined by "or" gives way to one red per test-proven criterion plus one for its control; reds already recorded with an alternative's bracket stand, and the control, test-double and `**Started**` parts of FR1 stay  
 **Amended**: 2026-11-15 — FR1 and FR4: a story's `**Started**` line, written at step 1, decides which rules apply (review 16, the user's decision); FR6 and FR7: lessons are collected by owner text, reported once and left out by a `declined` row, one repository is enough when a signal's `recurs:` names the lesson, and a recurring signal carries the version that uncovers a fix (review 16, the user's decision); FR4 and FR5 name the four `unprobed` reasons AD3 gives  
 **Amended**: 2026-11-16 — NFR1: `library/sweep.md` 1,550 → 1,650, the folder form of `sweep add` and the `docs/cpm/` folders drafted at 1,598 (Epic 59-03 Story 3), as NFR1 allows  
 **Amended**: 2026-11-16 — NFR1: `do/SKILL.md` 7,450 → 7,550 and the contract 4,000 → 4,100, the probe rule drafted at 7,461 and 4,061 with 59-02 Story 2 and 59-03 Story 3 still to add (Epic 59-02 Story 1), as NFR1 allows  

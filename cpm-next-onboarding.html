@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.23.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.24.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -356,11 +356,11 @@
 <span class="ok">**Audit**: pass (2026-10-08), 2 findings fixed</span></code></pre>
     <ul class="bullets">
       <li>Each criterion gets its own indented <code>Evidence</code> line: a test and its <code>file:line</code>, or the manual step taken and what was seen. The criterion line itself is never edited.</li>
-      <li><b>Red first.</b> A test-proven criterion also records its red: the failure the test gave when <code>do</code> undid or mutated the code it covers, never a test double standing in for it unless the criterion names that double. A test that passes for an unrelated reason shows up. A criterion offering alternatives with "or", or naming a control, takes a red for each, on its own <code>Evidence</code> line (the contract gives the rule). A criterion no test proves records <code>red: n/a — manual</code>, <code>browser-observed</code> or <code>static</code>; one that keeps existing behaviour, proved by an unchanged test, records <code>red: n/a — existing (reaches {file:line})</code>.</li>
+      <li><b>Red first.</b> A test-proven criterion also records its red: the failure the test gave when <code>do</code> undid or mutated the code it covers, never a test double standing in for it unless the criterion names that double. A test that passes for an unrelated reason shows up. A criterion takes one red, plus one for its control when it names one, on its own <code>Evidence</code> line marked <code>[control]</code>; alternatives joined with "or" take none of their own (the contract gives the rule). A criterion no test proves records <code>red: n/a — manual</code>, <code>browser-observed</code> or <code>static</code>; one that keeps existing behaviour, proved by an unchanged test, records <code>red: n/a — existing (reaches {file:line})</code>.</li>
       <li>A <code>[user]</code> criterion's line, <code>Evidence (user, {date}): …</code>, is written only from your answer. Until then it may carry <code>- Waiting on user: {steps}</code>.</li>
       <li>A story is <code>Complete</code> only when every criterion has an <code>Evidence</code> line. A <code>Not met</code> line leaves it blocked.</li>
       <li><code>**Signal**</code> records a failure <code>do</code> found (here, an audit finding that held), so a second occurrence can be recognised.</li>
-      <li><code>**Audit**</code> is written in the same edit that closes the story; a story that needs a deferred full run has it written when its last audit passes, with a <code> — full run due</code> suffix, until that run passes. If the auditor is unavailable it reads <code>**Audit**: skipped — auditor unavailable</code>.</li>
+      <li><code>**Audit**</code> is written in the same edit that closes the story; a story that needs a deferred full run has it written when its audits are done, with a <code> — full run due</code> suffix, until that run passes. If the auditor is unavailable it reads <code>**Audit**: skipped — auditor unavailable</code>.</li>
     </ul>
   </div>
 </section>
@@ -448,7 +448,7 @@
       <li><b>Asks once.</b> Questions only you can answer, which would change scope, cost or a hard-to-reverse choice, come in one batch of up to four, each with a recommended default. Everything else it decides and records under Assumptions.</li>
       <li><b>Writes what is missing.</b> Brief if needed, then the spec (MoSCoW requirements with labels such as <code>FR1</code>, measurable NFRs, decisions, scope, testing strategy), then epics. A non-trivial spec goes through a challenge pass by two or three personas first, and the findings are recorded in the spec.</li>
       <li><b>Applies what the project has learned.</b> Library lessons and recurring failures that bear on an epic are written into its criteria and named in its <code>**Lessons**</code> line. Criteria are tagged by who proves them, and a spec's <code>[user]</code> checks go in one final user-checks epic, so no other work waits on you.</li>
-      <li><b>Finishes</b> with three headings: <b>Needs you</b>, <b>Written</b> and <b>Next</b>, then takes you through each <b>Needs you</b> item one at a time, with a recommendation, and runs <code>/cpm-next:review</code> on the epics that qualify.</li>
+      <li><b>Finishes</b> with three headings: <b>Needs you</b>, <b>Written</b> and <b>Next</b> (the <code>do</code> command to run in a new session, after <code>/clear</code>), then takes you through each <b>Needs you</b> item one at a time, with a recommendation, and runs <code>/cpm-next:review</code> on the epics that qualify.</li>
     </ol>
     <p class="small dim">To talk an idea through first, run <code>/cpm-next:party {topic}</code>, type <b>wrap up</b> when done, then <code>/cpm-next:plan {record path}</code>. Do not type "exit" or "quit": those close Claude Code itself.</p>
   </div>
@@ -488,16 +488,16 @@
 <pre><code>/cpm-next:do 1</code></pre>
     <p class="small dim">With a story number and no epic, <code>do</code> uses the lowest-numbered In Progress epic, else the lowest-numbered epic with nothing started.</p>
     <ol class="steps">
-      <li>Before the first story it restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and runs the full suite once to record a baseline. A run an earlier session left going is picked up from its record, and any run still going after 5 minutes gets a one-line progress report, then more at an interval set by how long that run took before, until it ends. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
+      <li>Before the first story it says in one line when the session also ran <code>party</code>, <code>plan</code> or <code>review</code>, since a fresh session is faster, and carries on. It restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and runs the full suite once to record a baseline. A run an earlier session left going is picked up from its record, and any run still going after 5 minutes gets a one-line progress report, then more at an interval set by how long that run took before, until it ends. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
       <li>Sets the story <code>In Progress</code>, noting the cpm-next version in a <code>**Started**</code> line, and, with <code>cpm-next-models</code>, sets the story's effort. Before any test, it tries each claim a criterion makes about something outside your code (a browser API, a third-party library, the operating system) against the real thing and records what it saw in a <code>**Probed**</code> line; a criterion the probe contradicts is corrected, or asked about, before building.</li>
-      <li>For a story <code>plan</code> marked <code>**Independent tests**: due</code>, starts the <code>test-writer</code> agent, which writes the story's acceptance tests from the spec and the source's real sample before any code exists. <code>do</code> runs them first, counting a failure against a boundary that already answered as that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
+      <li>For a story <code>plan</code> marked <code>**Independent tests**: due</code>, starts the <code>test-writer</code> agent, which writes the story's acceptance tests from the spec and any real sample in its <code>## Data Sources</code> before any code exists. <code>do</code> runs them first, counting a failure against a boundary that already answered as that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
       <li>Builds it task by task, following the project's existing conventions.</li>
-      <li>Verifies every acceptance criterion, feeds the new code unexpected inputs, and runs the story's tests: the ones it cites and the ones that run the code it changed, and, when the change is wide-reaching or closes its epic, the full suite once after the audit.</li>
+      <li>Verifies every acceptance criterion, reads its diff through the auditor's checks (defects, scope, conventions, unexpected inputs, the words it wrote), and runs the story's tests: the ones it cites and the ones that run the code it changed, and, when the change is wide-reaching or closes its epic, the full suite once after the audit.</li>
       <li>Takes the reds in one <b>red pass</b>: copies each file it will change to <code>.git/cpm-next/scratch/</code>, undoes or mutates the code each cited test covers, runs that test and notes its failure, copies the files back and checks a manifest shows every file restored. Then it writes the <code>Evidence</code> lines. A test that cannot be made to fail on its code stops the pass: the files are restored, the test is fixed and the pass starts again.</li>
-      <li>Hands the story to the <code>auditor</code>. On <code>fix needed</code> it fixes every Critical and Warning finding and audits again, scoped to those findings and the fix code. When you are watching, a third audit runs only when the second finds a Critical; in an unattended run a story gets up to five, stopping early when a finding comes back after being fixed twice or the findings grow. A story still failing is marked blocked.</li>
+      <li>Hands the story to the <code>auditor</code>. On <code>fix needed</code> it fixes every Critical and Warning finding and audits again, scoped to those findings and the fix code. A story is audited until an audit passes, at most four times, attended or not. When the fourth holds a Critical, the story is marked blocked; when it holds Warnings only, they are fixed and the story closes with no audit after them.</li>
       <li>Closes the story in the same edit as its <code>**Audit**</code> line, or on its deferred full run's pass when the story needs one.</li>
     </ol>
-    <p>Stories unblocked together that share no files or state are built in parallel, one subagent each; <code>--parallel</code> is only for stories that do share files, building each in its own git worktree and committing locally. A story whose open criteria are all <code>[user]</code> checks is skipped and listed under <b>Needs you</b>.</p>
+    <p>Stories unblocked together that share no files or state are built in parallel, one subagent each; a story nothing builds beside is built by <code>do</code> itself, in your checkout, and <code>do</code> makes every audit fix. <code>--parallel</code> is only for stories that do share files, building each in its own git worktree and committing locally. A story whose open criteria are all <code>[user]</code> checks is skipped and listed under <b>Needs you</b>.</p>
     <p>The run ends with <b>Needs you</b> (only what waits on you, each line naming the action and what it unblocks), <b>Changed</b> and <b>Found</b>, then takes you through each <b>Needs you</b> item one at a time, with a recommendation. Commits, branches and pushes are left to you; while a red pass is open, a <code>git commit</code> run through Claude is refused.</p>
   </div>
 </section>
@@ -532,7 +532,7 @@
           <li>A criterion that contradicts reality, where fixing it would change scope.</li>
         </ul>
         <p>For these it marks the story blocked with the reason and a <code>**Signal**</code>, and moves on to other unblocked work.</p>
-        <p>Audits run up to five rounds per story when unattended, so a story whose fixes converge closes without you.</p>
+        <p>Audits run up to four rounds per story, as when you are watching, so a story whose fixes converge closes without you.</p>
         <h3 style="margin-top:12px">What always stops it</h3>
         <p>A destructive action, or one that reaches outside the repository: deleting data, rewriting history, touching shared infrastructure.</p>
       </div>
@@ -598,8 +598,8 @@
       <div class="card">
         <h3>What <code>do</code> does with them</h3>
         <ul class="bullets">
-          <li>With <code>cpm-next-models</code>, it builds each story at that effort, and raises it to <code>high</code> (or <code>xhigh</code> for a <code>high</code> story) for the fix after a failed audit.</li>
-          <li>In a <code>do all</code> run no story goes below <code>high</code>.</li>
+          <li>With <code>cpm-next-models</code>, it builds each story at that effort, and the fix after a failed audit at the same effort.</li>
+          <li>In a <code>do all</code> run no story goes below <code>medium</code>.</li>
           <li>A Haiku story is built by a Haiku subagent.</li>
           <li>Without the mod, <code>do</code> builds at the session's effort.</li>
         </ul>
@@ -632,7 +632,7 @@
         <h3><code>test-writer</code> · Opus</h3>
         <p>Started by <code>do</code> for a story marked <code>**Independent tests**: due</code>, before any of its code is written, so the tests and the code do not share one author's assumptions.</p>
         <ul class="bullets">
-          <li>Tests only through the boundary the story names, from the spec, the story and the real sample in the spec's <code>## Data Sources</code>.</li>
+          <li>Tests only through the boundary the story names, from the spec, the story and any real sample in the spec's <code>## Data Sources</code>.</li>
           <li>Writes new files only, and runs no tests.</li>
         </ul>
       </div>
