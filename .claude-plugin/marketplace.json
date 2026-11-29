@@ -184,6 +184,14 @@
         "laravel-forge",
         "laravel-cloud"
       ]
+    },
+    {
+      "name": "cpm-mini",
+      "description": "Small, gated planning and build workflow: specs, epics, and stories that close only on a passing test run.",
+      "source": {
+        "source": "github",
+        "repo": "ninthspace/cpm-mini"
+      }
     }
   ]
 }
