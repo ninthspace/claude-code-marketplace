@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.25.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.26.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -488,11 +488,11 @@
 <pre><code>/cpm-next:do 1</code></pre>
     <p class="small dim">With a story number and no epic, <code>do</code> uses the lowest-numbered In Progress epic, else the lowest-numbered epic with nothing started.</p>
     <ol class="steps">
-      <li>Before the first story it says in one line when the session also ran <code>party</code>, <code>plan</code> or <code>review</code>, since a fresh session is faster, and carries on. It restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and runs the full suite once to record a baseline. A run an earlier session left going is picked up from its record, and any run still going after 5 minutes gets a one-line progress report, then more at an interval set by how long that run took before, until it ends. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
+      <li>Before the first story it says in one line when the session also ran <code>party</code>, <code>plan</code> or <code>review</code>, since a fresh session is faster, and carries on. It restores any files a stopped red pass left, reads <code>CLAUDE.md</code>, the library, the epic and its spec, finds the test command, and pins the spec's reference: the last passing full run whose result still stands, or one full run taken then when none does. A run an earlier session left going is picked up from its record, and any run still going after 5 minutes gets a one-line progress report, then more at an interval set by how long that run took before, until it ends. If a <code>[browser]</code> criterion cannot be checked (no connected browser, no app answering at a local <code>APP_URL</code>), it says so in its first message.</li>
       <li>Sets the story <code>In Progress</code>, noting the cpm-next version in a <code>**Started**</code> line, and, with <code>cpm-next-models</code>, sets the story's effort. Before any test, it tries each claim a criterion makes about something outside your code (a browser API, a third-party library, the operating system) against the real thing and records what it saw in a <code>**Probed**</code> line; a criterion the probe contradicts is corrected, or asked about, before building.</li>
       <li>For a story <code>plan</code> marked <code>**Independent tests**: due</code>, starts the <code>test-writer</code> agent, which writes the story's acceptance tests from the spec and any real sample in its <code>## Data Sources</code> before any code exists. <code>do</code> runs them first, counting a failure against a boundary that already answered as that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
       <li>Builds it task by task, following the project's existing conventions.</li>
-      <li>Verifies every acceptance criterion, reads its diff through the auditor's checks (defects, scope, conventions, unexpected inputs, the words it wrote), and runs the story's tests: the ones it cites and the ones that run the code it changed, and, when the change is wide-reaching or closes its epic, the full suite once after the audit.</li>
+      <li>Verifies every acceptance criterion, reads its diff through the auditor's checks (defects, scope, conventions, unexpected inputs, the words it wrote), and runs the story's tests: the ones it cites and the ones that run the code it changed, and, when the story closes its spec or is a small change, the full suite once after the audit; a wide-reaching or untested file waits for that run.</li>
       <li>Takes the reds in one <b>red pass</b>: copies each file it will change to <code>.git/cpm-next/scratch/</code>, undoes or mutates the code each cited test covers, runs that test and notes its failure, copies the files back and checks a manifest shows every file restored. Then it writes the <code>Evidence</code> lines. A test that cannot be made to fail on its code stops the pass: the files are restored, the test is fixed and the pass starts again.</li>
       <li>Hands the story to the <code>auditor</code>. On <code>fix needed</code> it fixes every Critical and Warning finding and audits again, scoped to those findings and the fix code. A story is audited until an audit passes, at most four times, attended or not. When the fourth holds a Critical, the story is marked blocked; when it holds Warnings only, they are fixed and the story closes with no audit after them.</li>
       <li>Closes the story in the same edit as its <code>**Audit**</code> line, or on its deferred full run's pass when the story needs one.</li>
@@ -523,7 +523,7 @@
   <div class="slide-inner">
     <div class="tag">Unattended runs</div>
     <h2><code>/cpm-next:do all</code></h2>
-    <p>Runs every unfinished epic in dependency order; <code>/cpm-next:do all 01</code> runs only spec 01's epics. It is done when no unblocked story remains, every story closed on a passing run and every epic closed on a passing full run. Stories waiting on your check count as done; their steps wait under <b>Needs you</b>, and a <code>[user]</code> criterion is never marked met in a run with no one present.</p>
+    <p>Runs every unfinished epic in dependency order; <code>/cpm-next:do all 01</code> runs only spec 01's epics. It is done when no unblocked story remains, every story closed on a passing run and every spec it closed closed on a passing full run. Stories waiting on your check count as done; their steps wait under <b>Needs you</b>, and a <code>[user]</code> criterion is never marked met in a run with no one present.</p>
     <div class="grid">
       <div class="card">
         <h3>What it does not stop for</h3>
@@ -619,7 +619,7 @@
         <h3><code>auditor</code> · Opus · read-only</h3>
         <p>Started by <code>do</code> before each story, or small change, is closed. It gets none of the builder's conversation and checks what is on disk.</p>
         <ul class="bullets">
-          <li>Each criterion against its evidence, reading the cited tests and their recorded reds against the test run <code>do</code> gives it, rather than re-running them, and warning when a story the rules make full names no deferred full run.</li>
+          <li>Each criterion against its evidence, reading the cited tests and their recorded reds against the test run <code>do</code> gives it, rather than re-running them, and warning when the story that closes its spec is not told its deferred full run follows.</li>
           <li>The diff for defects, security problems, data loss and queries whose memory grows with the data.</li>
           <li>Scope creep, and anything the story asked for that is missing.</li>
           <li>Departures from <code>CLAUDE.md</code>, the library and existing patterns.</li>

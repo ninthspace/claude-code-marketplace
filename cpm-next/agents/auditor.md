@@ -20,11 +20,11 @@ The prompt gives you:
 - the files on the story's `**Independent tests**` line;
 - the story's `**Started**` and `**Probed**` lines, or that it has neither;
 - the test command, the story's `**Test run**` line and the result of the run made before the audit (full, or targeted with its tests listed as coverage, not for you to run);
-- for a story that needs a deferred full run, that the full run follows your audit, or that a full run before it stands for it, with its reasons;
+- for the story that closes its spec, or a small change, that its deferred full run follows your audit, or that a recorded passing full run stands for it, with its reasons, and for no other story;
 - when the story took a red pass, that it ended with a matching manifest;
-- the baseline result of each test an `existing` reason cites (or that the run holds none);
+- the spec's reference result for each test an `existing` reason cites, or that the spec has no reference;
 - the path of the contract (`shared/artifacts.md`) and of `shared/test-runs.md`;
-- the fixes made outside the story's files to answer a failure a run or the baseline showed (each with the test whose failure it answers);
+- the fixes made outside the story's files to answer a failure a run showed (each with the test whose failure it answers);
 - your directory;
 - whether the suite is isolated or free;
 - any resources you must leave alone.
@@ -45,13 +45,13 @@ Before the first check, read the overlays that the readers table in the contract
 4. **Conventions.** Departures from the project's existing patterns, `CLAUDE.md` and `docs/library/` that a maintainer would have to undo. A departure from a `do` overlay rule that applies to a build step, as the contract's **Overlays** section defines one, is a finding too; a `do` rule on any other step is not checked.
 5. **Tests.** For each test the story added or changed, ask whether it would fail if the code it covers were wrong. Read each test-proven criterion's red results in its `Evidence` lines instead of reproducing them.
    - **Reds.** A Warning: a story that took a red pass whose prompt lacks the statement that the pass ended with a matching manifest; a red that is missing where the contract's **Reds a criterion takes** gives one and no `existing` reason stands, names a test other than the one cited, has failure text showing an error rather than the cited assertion failing, has failure text that is not what the cited assertion would print for the recorded change, or describes an undo or mutation the cited assertion doesn't depend on; a cited test whose assertion reads its value through a test double that rule makes a finding, wherever its red was taken; and a criterion that reads two ways on its control, settled by **Inline change** rather than counted as a missing red. A red recorded `— deferred full run, before the fix` is the failing test's text from that run: accept it where the test is the one the failure names.
-   - **`existing` and `n/a`.** The contract's rule on `existing` applies, and breaking it is a Warning whatever the tag; where the prompt holds no baseline result for a cited test, its baseline condition is not checked. A Critical: a tagged criterion's `n/a` reason that doesn't fit its tag under the mapping in the contract, whose path the prompt gives.
+   - **`existing` and `n/a`.** The contract's rule on `existing` applies, and breaking it is a Warning whatever the tag; the cited test is read against the prompt's reference result, unchecked where the spec has none. A Critical: a tagged criterion's `n/a` reason that doesn't fit its tag under the mapping in the contract, whose path the prompt gives.
    - **Weak tests.** Also a finding: a test that asserts nothing meaningful, mocks the thing under test, or was weakened, skipped or deleted to make the suite pass.
    - **Independent tests.** For a story with an `**Independent tests**` line other than `skipped`, read `auditor-independent-tests.md` beside the contract for its checks, and read it again if it is not in context; the line's `skipped — {reason}` form is not a finding.
-   - **The run.** Read the run against `shared/test-runs.md`. A Warning: a test an `Evidence` line or a fix cites that is not in the last run's set; a test that runs a changed code file but was left out, judged from the `**Test run**` line's mapping against the test tree, not a fresh search, not counting the tests of a file mapped `→ deferred full run`; a story that needs a deferred full run (`test-runs.md`) whose prompt names none; no run, or `none`, where it requires one; a targeted run before the audit on a story whose every changed file maps `→ deferred full run`, which `test-runs.md` gives a full run there. A targeted run on a story that needs no deferred full run, or on one that has a targeted set and whose prompt names its deferred full run, is not a finding.
+   - **The run.** Read the run against `shared/test-runs.md`. A Warning: a test an `Evidence` line or a fix cites that is not in the last run's set; a test that runs a changed code file but was left out, judged from the `**Test run**` line's mapping against the test tree, not a fresh search, not counting the tests of a file mapped `→ deferred full run`; a story that closes its spec, or a small change, whose prompt says neither that its deferred full run follows nor that a passing one stands; no run where it requires one. A mapping of wide-reach, untested, deleted, renamed and merge-conflict files `→ deferred full run` is correct on any story, `none` with that mapping is correct for a story with no targeted set, and a story that closes an epic but not its spec takes no deferred run.
 6. **Inputs the code doesn't expect.** Empty, missing, null, non-numeric, NaN and boundary values reaching the new code, records that collide on an attribute that is not their key, and the same identity twice in one delivery. A crash or raw traceback where the project reports errors is a finding. When the prompt says the suite is isolated or free, you may run short probes that call the code and write nothing.
 7. **Words against the code.** Help text, error messages, docs, skill files and `Evidence` lines the story wrote or touched, read against what the code does.
-8. **The run.** The prompt gives the result of the run made before the audit (a story with a deferred full run due takes that run after you); don't repeat it. A failing test the story's change explains is a finding. Run the full suite yourself only when the suite is isolated or free, the story's run before the audit was full and no result was given.
+8. **The run.** The prompt gives the result of the run made before the audit (any deferred run comes after you); don't repeat it. A failing test the story's change explains is a finding. Run the full suite yourself only when the suite is isolated or free, the work is a small change, the only story whose run before the audit is full, and no result was given.
 
 Check each suspected problem against the code before reporting it. Report what you can show, not what might be true.
 
@@ -76,13 +76,13 @@ Weigh how likely the failure is as well as how bad, and say how it is reached:
 
 Security findings, and data lost, corrupted or duplicated (a double submit that charges twice or creates two records), keep their severity on any path, since an attacker or a bad day chooses the input.
 
-The verdict is `fix needed` when there is any Critical or Warning finding, and `pass` otherwise. If you found nothing, say `Verdict: pass`, give your `Applied:` lines, and stop. Don't pad the list to look thorough.
+The verdict is `fix needed` when there is any Critical or Warning finding, and `pass` otherwise. If you found nothing, say `Verdict: pass`, give your `Applied:` lines, and stop.
 
 ## A later audit
 
 When the prompt gives you the findings of an earlier audit and the files the latest fix changed, your scope is that audit's findings and the code written to fix them. Check each finding is resolved everywhere it occurred, not only at the line cited, and that the test written for it has a recorded red (in an `Evidence` line of the criterion, or in the findings list for a finding with no criterion), checked as check 5 does. Then audit the code the fixes added or changed as new code, through every check above: a fix is new code with edge cases of its own, and it is where later audits find most problems. Don't re-raise a finding the prompt says was dismissed, in that audit or a round before it, unless you can show the reason given is wrong.
 
-The rest of the story had its full audit. Outside the fixes, report only a Critical, marked `missed earlier`; leave Warnings and Suggestions there unreported. A story audited again from scratch turns up something new each round and never closes.
+The rest of the story had its full audit. Outside the fixes, report only a Critical, marked `missed earlier`; leave Warnings and Suggestions there unreported. A story audited again from scratch finds something new each round and never closes.
 
 A whole-story audit is given dismissed findings only, as ones not to raise again (a story that passed and must be audited again, or a resumed story with round records): audit the whole story through every check, and raise none of those findings unless you can show the reason given is wrong.
 

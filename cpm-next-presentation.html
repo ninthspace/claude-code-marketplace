@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.25.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.26.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -298,7 +298,7 @@
       <div class="card ok">
         <h3><code>do</code></h3>
         <p>Builds stories, verifies each acceptance criterion with evidence, and has each story audited.</p>
-        <p class="done"><strong>Finished when</strong> every story in scope is Complete or waiting on you, and every story it closed passed its run and every epic it closed passed a full run.</p>
+        <p class="done"><strong>Finished when</strong> every story in scope is Complete or waiting on you, and every story it closed passed its run and every spec it closed passed a full run.</p>
       </div>
       <div class="card">
         <h3><code>library</code></h3>
@@ -503,10 +503,10 @@
           <li>A story starts only once its blockers are audited. Before any test, do tries each claim a criterion makes about something outside the repository's code (a browser API, a library, the operating system) against the real thing and records it on a <code>**Probed**</code> line; a claim the probe contradicts is settled before building.</li>
           <li>A story <code>plan</code> marked <code>**Independent tests**: due</code> first gets its acceptance tests from the <code>test-writer</code> agent, written from the spec and any real sample in its <code>## Data Sources</code> before any code; <code>do</code> runs them first, a failure against a boundary that already answered being that test's red (<code>before the build</code>), and the builder makes them pass without changing them.</li>
           <li>A criterion without its own Evidence line is not met.</li>
-          <li>Before the audit, do reads the story through the auditor's own checks: the diff (defects, scope, conventions, unexpected inputs, the words it wrote) before the tests, then the tests (a targeted run; a wide-reaching change takes its full run after the audit, or before it when every changed file calls for one), then the reds, then the evidence and tests once the reds are written.</li>
+          <li>Before the audit, do reads the story through the auditor's own checks: the diff (defects, scope, conventions, unexpected inputs, the words it wrote) before the tests, then the tests (a targeted run; only the story that closes its spec takes the full suite, after its audit, and a small change runs full), then the reds, then the evidence and tests once the reds are written.</li>
           <li>Critical and Warning findings are fixed wherever the mistake occurs, each with a test; suggestions are not.</li>
           <li>A later audit checks only the earlier findings and the fix code. A story is audited until an audit passes, at most four times, attended or not. When the fourth holds a Critical, the story is blocked, with each finding recorded; when it holds Warnings only, they are fixed and the story closes with no audit after them.</li>          <li>Stories that share no files or runtime state are built in parallel. <code>--parallel</code> gives stories that share files their own git worktrees.</li>
-          <li>The baseline is one full run. A story runs the tests that reach its change; a wide change or a closing epic runs the full suite once, after its audit (before it when every changed file calls for one), and there is no full run at the end. A long run is watched: a one-line progress report 5 minutes in, then every sixth of its expected length (5 to 15 minutes), until it ends; a runner whose full run takes over 10 minutes is split into its own declared suites or projects.</li>
+          <li>A spec's first story pins a reference: the last passing full run that still stands, or one full run then. A story runs the tests that reach its change; a wide or untested change waits for the spec's one full run, taken by the story that closes the spec, after its audit. Failures are sorted against the reference: an untouched test is run alone, a pass is flaky, one the reference lists is pre-existing, anything else is the story's to fix, and a regression the spec's run finds is fixed in its closing story. A long run is watched: a one-line progress report 5 minutes in, then every sixth of its expected length (5 to 15 minutes), until it ends; a runner whose full run takes over 10 minutes is split into its own declared suites or projects.</li>
         </ul>
       </div>
     </div>
@@ -568,7 +568,7 @@
         <h3>How it is limited</h3>
         <ul class="plain">
           <li>Read-only. It never edits files.</li>
-          <li>It runs no tests given a targeted result, warns when a story the rules make full names no deferred full run, and otherwise only when the suite is isolated or do says it is free, and nothing that changes state outside them.</li>
+          <li>It runs no tests given a targeted result, warns when the story that closes its spec is not told its deferred full run follows, and otherwise only when the suite is isolated or do says it is free, and nothing that changes state outside them.</li>
           <li>It reports what it can show, not what might be true.</li>
           <li>The result is recorded on the story, for example <code>**Audit**: pass ({date}), 2 findings fixed</code>.</li>
         </ul>
@@ -669,7 +669,7 @@
         <p>From the <code>cpm-next-progress</code> mod. A private claude.ai page showing a spec's stories as a table grouped by phase, with a story waiting on your check shown as Waiting on input, the decisions that need you counted on each row, and the selected row's detail beside the table. The mod keeps it in step with the epic docs. Anyone it is shared with can read it.</p>
       </div>
     </div>
-    <div class="note"><strong>Every do run ends with three headings:</strong> Needs you (what waits on your action or decision), Changed (stories completed, files touched, full and targeted runs, each story's audit count, any story that closed on its last audit's fixed Warnings, test result against the baseline) and Found (anything surprising).</div>
+    <div class="note"><strong>Every do run ends with three headings:</strong> Needs you (what waits on your action or decision), Changed (stories completed, files touched, full and targeted runs, each story's audit count, any story that closed on its last audit's fixed Warnings, test result against the reference) and Found (anything surprising).</div>
   </div>
 </section>
 

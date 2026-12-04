@@ -23,7 +23,7 @@ claude plugin marketplace update "$MARKETPLACE"
 stale=$(python3 - "$MARKETPLACE" "${SHA:-HEAD}" <<'PY'
 import json, os, subprocess, sys
 market, ref = sys.argv[1], sys.argv[2]
-listed = {p['name']: p['version'] for p in json.loads(subprocess.check_output(['git', 'show', f'{ref}:.claude-plugin/marketplace.json']))['plugins']}
+listed = {p['name']: p['version'] for p in json.loads(subprocess.check_output(['git', 'show', f'{ref}:.claude-plugin/marketplace.json']))['plugins'] if 'version' in p}
 installed = json.load(open(os.path.expanduser('~/.claude/plugins/installed_plugins.json'))).get('plugins', {})
 for key, installs in installed.items():
     name, _, source = key.partition('@')

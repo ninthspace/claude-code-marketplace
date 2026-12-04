@@ -19,7 +19,7 @@ Each reader refers to the contract's **Overlays** section for the form, preceden
 **Audit**: pass (2026-12-04), 2 findings fixed  
 
 **Signal**: evidence-misplaced — project — an `Evidence` line for criterion 1 was inserted inside criterion 2's text, leaving criterion 1 unevidenced and criterion 2 garbled (docs/epics/62-02-epic-readers-apply-overlays.md Story 1; do step 3, the edit that wrote the line)  
-**Signal**: rule-reads-two-ways — project — review's persona prompt gave "the context above" plus the step-2 `review` rules while the lesson check said its prompt carried every overlay read at step 1, so two leads would build different prompts (cpm-next/skills/review/SKILL.md:38 against :48; audit 1) — cpm-next 0.24.0 — recurs: docs/epics/61-02-epic-the-rules.md → Story 3 → rule-reads-two-ways (a skill sentence whose scope two readers would take differently, found by an audit) — raised 2026-12-04
+**Signal**: rule-reads-two-ways — project — review's persona prompt gave "the context above" plus the step-2 `review` rules while the lesson check said its prompt carried every overlay read at step 1, so two leads would build different prompts (cpm-next/skills/review/SKILL.md:38 against :48; audit 1) — cpm-next 0.24.0 — recurs: docs/epics/61-02-epic-the-rules.md → Story 3 → rule-reads-two-ways (a skill sentence whose scope two readers would take differently, found by an audit) — raised 2026-12-04 — promoted 2026-12-04
 
 **Acceptance Criteria**:
 

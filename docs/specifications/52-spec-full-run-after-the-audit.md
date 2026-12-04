@@ -1,6 +1,7 @@
 # Spec: The full run after the audit
 
 **Date**: 2026-11-10  
+**Amended**: 2026-12-04 — spec 63 (docs/specifications/63-spec-full-run-at-spec-end.md) replaces the deferred full run's triggers (wide reach, untested, deleted or renamed files, closing an epic, a merge conflict) with the story that closes its spec and a small change, and the baseline with a reference pinned per spec; FR3's full runs before the audit are removed  
 **Amended**: review 09 (docs/reviews/09-review-deferred-full-run.md) and the user's acceptance of its recommendations — the story snapshot's paths and no `HEAD` line (FR4), the still checkout in a batch (FR1), `none` closing stories (FR1), reruns after an FR3 full run (FR3), the pass floor's terms and a resumed baseline (FR4), the flaky run's pass, the red form, the red retake, the scoped round's signal and count, step 5's last audit (FR5), the `fix due` resume, an in-run mismatch and the `skipped` form (FR6), waiting-on-user and blocked batch stories, the story that takes a shared run, worktree batches sharing files (FR7) (2026-11-10)  
 **Source**: conversation (2026-11-10): "Why do we audit after we've run a full suite? Why not audit before?"; "we could split that audit into two … This way we don't run a suite on code that will end up changing?"; the recommendation the user accepted: keep the targeted run before the audit, and give a story that must run full its one full run after the audit's fixes
 
