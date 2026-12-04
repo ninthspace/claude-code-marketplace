@@ -23,7 +23,11 @@ Done when a review record exists for the scope, every Critical and Warning findi
 
 ## 1. Gather context
 
-Read the epics, each epic's source spec, the ADRs, `docs/library/`, recurring signals, and retro observations not marked `**Retired`. In a brownfield project, also read the code the stories touch: a story that contradicts the code is the costliest thing a review can miss.
+When you start, write the contract's start-up line (**Overlays**).
+
+Read the overlays the contract's readers table gives `review` (**Overlays**), before anything else, and again after an overlay is written in this run. Apply each rule at the step it names. Pass over a missing overlay, or a missing `docs/overlays/`, without a word.
+
+Read the epics, each epic's source spec, the ADRs, and `docs/library/`, leaving out the files whose name ends in `lessons-learned.md`. In a brownfield project, also read the code the stories touch: a story that contradicts the code is the costliest thing a review can miss.
 
 ## 2. Review independently
 
@@ -31,7 +35,7 @@ Load personas from `docs/agents/roster.yaml`, or the plugin's `agents/roster.yam
 
 Read the latest `**Personas**:` line of each source spec's **Challenge** section (their union for the scope). Within each required role, judged by the roster entry's `role` and `personality`, pick a persona not in that union that suits the content, and reuse the best-suited one when none does; pick added personas by fit, whether the challenge used them or not. Name every persona picked from that union on the **Reviewers** line in the contract's form, and compare personas by roster `name`.
 
-Give each persona its own subagent, all started in parallel on the `opus` model, with every epic in the scope, the context above and its roster entry, but none of this conversation or of the reasoning behind the plan: the point is a view that doesn't share the author's assumptions. For each source spec with a **Challenge** section, write a copy of the spec without that section to a temporary directory, give the persona that copy as standing for the spec at the epic's `**Source spec**` path, and tell it not to open the original. Weighing and fixing stay with you. Tell each to report every problem its role notices, tagged with a severity and a Story, criterion or task reference, without trimming its list: selection happens afterwards. Ask them to check, among whatever else they notice:
+Give each persona its own subagent, all started in parallel on the `opus` model, with every epic in the scope, the context above, the `review` overlay rules whose `**Step**` is under **2. Review independently** (and, for the persona given the lesson check below, every rule of the overlays the contract's readers table gives `review`), and its roster entry, but none of this conversation or of the reasoning behind the plan: the point is a view that doesn't share the author's assumptions. For each source spec with a **Challenge** section, write a copy of the spec without that section to a temporary directory, give the persona that copy as standing for the spec at the epic's `**Source spec**` path, and tell it not to open the original. Weighing and fixing stay with you. Tell each to report every problem its role notices, tagged with a severity and a Story, criterion or task reference, without trimming its list: selection happens afterwards. Ask them to check, among whatever else they notice:
 
 - criteria that `do` couldn't verify, or that different builders would read differently. Accept a `[user]` criterion written with its exact steps and observation in the spec's final user-checks epic, or in a `00-` epic's final story that no other story names in `**Blocked by**`. Flag a `[user]` criterion anywhere else, a user-checks epic not blocked by the epics (or a `00-` final story not blocked by the stories) whose work its criteria check, any epic that names the user-checks epic in `**Blocked by**`, and any criterion that combines two kinds of proof;
 - criteria that name one instance where their requirement covers every case ("the January export streams its rows" where every export must), and a regression criterion with no criterion for its rule beside it, not counting a control's inputs, the members a set must contain, or a `[user]` check's steps;
@@ -41,7 +45,7 @@ Give each persona its own subagent, all started in parallel on the `opus` model,
 - Must Have requirements that no story's `**Satisfies**` names, and `**Satisfies**` lines naming requirements that don't exist;
 - stories that contradict an ADR, the library or the code.
 
-Give the lesson check to one persona only, adding none for it: the Test Engineer or QA when one is picked, otherwise the persona asking "can we build it like this?". It checks each `(Story {N})` entry on the epic's `**Lessons**` line against a criterion in that story, for each epic in the scope; when an epic has no `**Lessons**` line, it finds the library lessons, recurring signals and unretired retro observations that bear on the epic. An entry may be a lesson or a signal reference. A bearing lesson no criterion reflects is a Warning; a `(build)` entry needs no criterion.
+Give the lesson check to one persona only, adding none for it: the Test Engineer or QA when one is picked, otherwise the persona asking "can we build it like this?". It checks each `(Story {N})` entry on the epic's `**Lessons**` line against a criterion in that story, for each epic in the scope; when an epic has no `**Lessons**` line, it finds the rules of the overlays read at **1. Gather context**, which its prompt carries, that bear on the epic, citing each in the contract's `**Lessons**` form (**Fields on the epic header**). An entry may be a lesson or a signal reference. A bearing lesson no criterion reflects is a Warning; a `(build)` entry needs no criterion.
 
 ## 3. Weigh and fix
 
@@ -52,7 +56,7 @@ Give the lesson check to one persona only, adding none for it: the Test Engineer
 
 Fix Critical and Warning findings in `Pending` stories when the fix is clear and changes nothing the user decided, amending the story as the contract's **Amending an existing artefact** says, citing the review. Never change a `Complete` or `In Progress` story: add a new story instead, or list the finding under **Needs you**. A finding whose fix would change scope, or overturn a spec requirement or architecture decision, goes to **Needs you** unfixed. Suggestions are recorded, not applied.
 
-Write the review record, with a Remediation entry for every finding you kept and every finding decided at challenge.
+Write the review record, with a Remediation entry for every finding you kept and every finding decided at challenge, and in its Summary the contract's `Applied:` line (**Overlays**) for each overlay rule applied.
 
 ## Finishing
 

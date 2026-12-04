@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.24.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.25.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -287,7 +287,7 @@
       </div>
       <div class="card acc">
         <h3><code>plan</code></h3>
-        <p>Writes whatever is missing of brief, spec and epics, from whatever already exists, applying the library's lessons.</p>
+        <p>Writes whatever is missing of brief, spec and epics, from whatever already exists, applying the repository's overlay rules.</p>
         <p class="done"><strong>Finished when</strong> the artefacts down to the epics exist and trace upward.</p>
       </div>
       <div class="card acc">
@@ -302,8 +302,8 @@
       </div>
       <div class="card">
         <h3><code>library</code></h3>
-        <p>Curates reference documents in <code>docs/library/</code> that planning and building read. <code>learn</code> promotes lessons; <code>sweep</code> looks across repositories.</p>
-        <p class="done"><strong>Finished when</strong> the documents carry complete front-matter and the lessons you chose are promoted.</p>
+        <p>Curates reference documents in <code>docs/library/</code> that planning and building read. <code>learn</code> converts a repository's lessons, retro observations and recurring signals into overlay rules in <code>docs/overlays/</code>.</p>
+        <p class="done"><strong>Finished when</strong> the documents carry complete front-matter and the groups you accepted are overlay rules.</p>
       </div>
       <div class="card">
         <h3><code>status</code></h3>
@@ -319,7 +319,7 @@
   <div class="slide-inner">
     <div class="label">Artefacts are the state</div>
     <h2>Everything lives in <code>docs/</code></h2>
-    <div class="chain" role="img" aria-label="Discussion, then brief, then spec, then epics, then lessons in the library">
+    <div class="chain" role="img" aria-label="Discussion, then brief, then spec, then epics, then overlay rules">
       <div class="node"><div class="t">Discussion</div><div class="p">docs/discussions/</div><div class="w">party</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Brief</div><div class="p">docs/briefs/</div><div class="w">plan</div></div>
@@ -328,7 +328,7 @@
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Epics</div><div class="p">docs/epics/</div><div class="w">plan writes, do updates</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="node"><div class="t">Lessons</div><div class="p">docs/library/</div><div class="w">promoted from signals</div></div>
+      <div class="node"><div class="t">Overlays</div><div class="p">docs/overlays/</div><div class="w">rules from repeated signals</div></div>
     </div>
     <div class="side-row">
       <div class="card"><h3>Reviews</h3><p><code>docs/reviews/</code>, written by <code>review</code>.</p></div>
@@ -351,7 +351,7 @@
     <div class="grid g2">
       <div class="card acc">
         <h3>1. Take stock</h3>
-        <p>Reads <code>docs/</code>, other planning material such as a PRD or README, and in an existing codebase the code itself, along with the library's lessons and any failure that has recurred. It then says what exists, what is missing and what this run will produce.</p>
+        <p>Reads <code>docs/</code>, other planning material such as a PRD or README, and in an existing codebase the code itself, along with the rules in its overlay, <code>docs/overlays/plan.md</code>. It then says what exists, what is missing and what this run will produce.</p>
       </div>
       <div class="card acc">
         <h3>2. Ask once</h3>
@@ -363,7 +363,7 @@
       </div>
       <div class="card acc">
         <h3>4. Write only what is missing</h3>
-        <p>A brief, a spec with MoSCoW requirements and measurable non-functional requirements, then epics, naming the lessons each applies on a <code>**Lessons**</code> line. A change of direction is an amendment to the existing file.</p>
+        <p>A brief, a spec with MoSCoW requirements and measurable non-functional requirements, then epics, naming the overlay rules each applies on a <code>**Lessons**</code> line. A change of direction is an amendment to the existing file.</p>
       </div>
     </div>
     <div class="note"><strong>plan is done when</strong> every Must Have requirement is covered by at least one story, every acceptance criterion can be checked by a test or a concrete manual step, or is a check only you can make written with its exact steps, and no decision you still have to make is hidden inside a story.</div>
@@ -677,22 +677,22 @@
 <section class="slide" aria-label="Slide 15">
   <div class="slide-inner">
     <div class="label">How it learns</div>
-    <h2>A failure seen twice becomes a lesson</h2>
-    <div class="chain" role="img" aria-label="Signal, then recurrence, then promotion candidate, then library lesson, then applied by plan">
+    <h2>A failure seen twice becomes a rule for this repository</h2>
+    <div class="chain" role="img" aria-label="Signal, then recurrence, then candidate, then overlay rule, then applied by the skill that reads it">
       <div class="node"><div class="t">Signal</div><div class="p">**Signal** on the story</div><div class="w">do, when a finding holds or a story blocks</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="node"><div class="t">Recurs</div><div class="p">— recurs:</div><div class="w">same class in another epic</div></div>
+      <div class="node"><div class="t">Recurs</div><div class="p">— recurs:</div><div class="w">an overlay rule, or the same class in another story</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Candidate</div><div class="p">Needs you</div><div class="w">raised once; you say yes or no</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="node"><div class="t">Lesson</div><div class="p">lessons-learned.md</div><div class="w">a rule with its check</div></div>
+      <div class="node"><div class="t">Overlay rule</div><div class="p">docs/overlays/</div><div class="w">plan, do, review, auditor or test-writer</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="node"><div class="t">Applied</div><div class="p">**Lessons** line</div><div class="w">plan writes it into criteria; review checks</div></div>
+      <div class="node"><div class="t">Applied</div><div class="p">Applied: line</div><div class="w">the reader follows it at its step and says so</div></div>
     </div>
     <div class="grid g3">
-      <div class="card"><h3>One-offs stay quiet</h3><p>A signal that never recurs is never promoted or asked about. Nothing is written when an epic finishes.</p></div>
-      <div class="card"><h3><code>library learn</code></h3><p>Promotes recurring signals, and observations in legacy retros, in one batch.</p></div>
-      <div class="card"><h3><code>library sweep</code></h3><p>Reads the signals and lessons of the repositories you list for failures a cpm-next rule could have prevented, and reports those found in two or more, or in one where a failure came back after it was recorded. do suggests it when a run finishes a spec or writes a lesson.</p></div>
+      <div class="card"><h3>Repeats are routed</h3><p>Against an overlay rule: a rewording of that rule, for your yes. Matching a waiting candidate: it joins it. Matching a declined signal: declined. Otherwise: a new candidate rule. A one-off is never asked about.</p></div>
+      <div class="card"><h3>Overlays win</h3><p>An overlay rule wins over the plugin's own text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it. Each repository keeps its own; nothing is shared between them.</p></div>
+      <div class="card"><h3><code>library learn</code></h3><p>Converts a repository's existing lessons, amendments, retro observations and recurring signals into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Run it once per repository; until then those lessons are not read.</p></div>
     </div>
   </div>
 </section>
@@ -718,7 +718,7 @@
       <li>Every story has acceptance criteria, and every criterion gets its own evidence. A test counts only once it has been seen to fail.</li>
       <li>Opus plans, reviews, builds and audits; Sonnet discusses; Haiku looks things up and reports status.</li>
       <li>do stops for unexplained failures, scope changes and destructive actions, and otherwise keeps going. What waits on you is taken one item at a time.</li>
-      <li>A failure seen twice can become a lesson that the next plan applies.</li>
+      <li>A failure seen twice can become a rule in the repository's overlays, which the skills follow from then on.</li>
     </ul>
     <p class="dim small" style="margin-top:14px">Both files are in the same folder as this deck.</p>
   </div>

@@ -22,9 +22,12 @@ Unless the user names a nearer target ("just the brief", "up to spec", "only epi
 
 ## 1. Take stock
 
+When you start, write the contract's start-up line (**Overlays**).
+
 Read what exists before asking anything:
 
-- `docs/` in full, and planning material outside CPM's shape: `PRD.md`, `README.md`, `CLAUDE.md`, issue text the user pastes.
+- The overlays the contract's readers table gives `plan` (**Overlays**), before anything else, and again after an overlay is written in this run. Apply each rule at the step it names. Pass over a missing overlay, or a missing `docs/overlays/`, without a word.
+- `docs/` in full, leaving out the `docs/library/` files whose name ends in `lessons-learned.md` and the `docs/retros/` folder, and planning material outside CPM's shape: `PRD.md`, `README.md`, `CLAUDE.md`, issue text the user pastes.
 - In a brownfield project, the code: stack, conventions, the modules the work touches, the test setup and test command. For a large codebase, give each area to its own subagent on `opus`, in parallel, and check each report against the files it cites. For a plain lookup, use the `cpm-next:scout` agent.
 - `$ARGUMENTS`: a description, a path, a target, or nothing. With nothing, the likely starting point is the most recent unconcluded discussion or the most recent spec without epics; say which you picked.
 
@@ -65,9 +68,9 @@ When the spec is non-trivial, put it through a challenge pass before writing epi
 
 **Lessons**:
 
-- Before writing an epic's criteria, decide which library lessons, recurring signals and unretired legacy retro observations bear on the epic's area. When `docs/retros/` holds more than 20 files, have `scout` list the headings and observation openings that match the files, modules or terms the epic touches, and judge which bear.
-- Reflect a lesson about what the result must satisfy or how it is checked in a criterion of the story it applies to; name a lesson about how to build without a criterion. Name each bearing lesson in the epic header's `**Lessons**` line, in the contract's form (**Fields on the epic header**), one that also bears on how to build listed again as `(build)`, and list no lesson that doesn't bear.
-- When two lessons conflict, or a library document has been superseded, follow the newer one and record the choice in the spec's Assumptions.
+- Before writing an epic's criteria, decide which rules of the overlays read at **1. Take stock** bear on the epic's area.
+- Reflect a rule about what the result must satisfy or how it is checked in a criterion of the story it applies to; name a rule about how to build without a criterion. Name each bearing rule in the epic header's `**Lessons**` line, in the contract's form (**Fields on the epic header**), one that also bears on how to build listed again as `(build)`, and list no rule that doesn't bear.
+- When two overlay rules conflict, follow the one the contract's precedence picks (**Overlays**). When a library document has been superseded, follow the newer one. Record either choice in the spec's Assumptions.
 
 ## Existing material
 
@@ -81,7 +84,7 @@ When the spec is non-trivial, put it through a challenge pass before writing epi
 End with three short headings:
 
 - **Needs you**: open decisions and the assumptions most worth checking, first, and every `Rejected` finding in the spec's **Challenge** section that governs and is not yet marked confirmed or superseded.
-- **Written**: each path, with one line on what it holds (the review record too, when the review ran).
+- **Written**: each path, with one line on what it holds (the review record too, when the review ran), then the contract's `Applied:` line (**Overlays**) for each overlay rule applied.
 - **Next**: normally `/cpm-next:do {first epic}`, or `/cpm-next:do all {spec}` when the spec's epics are ready to run unattended, run in a new session after `/clear`.
 
 Then take the **Needs you** items one at a time, in order. For each, say in a few lines what it is, which document and section it touches, what each answer would change, and which you recommend and why. Ask it alone in one AskUserQuestion call, with your recommendation as the first option and `Leave it for now` as the last, and act on the answer before raising the next item: amend the document it concerns and the `Pending` stories it reaches, with an `**Amended**` line where the document existed before this run. A confirmed assumption needs no edit; a confirmed `Rejected` challenge finding is marked confirmed, and an overturned one amends the spec and is marked superseded, as the contract defines. After the last item, review the epics (below), then restate **Written**, with the review record, and **Next** if the answers or the review changed them.

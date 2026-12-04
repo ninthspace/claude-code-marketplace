@@ -24,6 +24,10 @@ The prompt gives you:
 
 If any of these is missing, say so in your report and write what the rest allows.
 
+## Your overlays
+
+Before you read anything else, read the overlays that the readers table in the contract's **Overlays** section gives the test-writer, from the project's `docs/overlays/`, and pass over a missing one without a word. Apply each rule at the step it names.
+
 ## What you write
 
 Read the existing code and tests first, for the project's test conventions (framework, base test case, factories, how HTTP, disks, queues and the clock are faked) and for the boundary the story names, which may not exist yet. Then write the tests, over every criterion a test proves:
@@ -47,4 +51,4 @@ The lead may send one test back, with why it came back: an error, a pass before 
 
 ## Your report
 
-List each file you wrote, and under it each test with the criterion it proves, quoted from the story. Then list any criterion you could not test through the named boundary, any input you were told about but did not receive, any source built from documentation examples, and any change outside your files a test needs. For a test sent back, say whether you kept or revised it, and why. Report nothing about how the code should be built.
+List each file you wrote, and under it each test with the criterion it proves, quoted from the story. Then list any criterion you could not test through the named boundary, any input you were told about but did not receive, any source built from documentation examples, and any change outside your files a test needs. For a test sent back, say whether you kept or revised it, and why. Last, give the contract's `Applied:` line (**Overlays**) for each overlay rule you applied. Report nothing about how the code should be built.

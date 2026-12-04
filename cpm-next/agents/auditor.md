@@ -31,6 +31,10 @@ The prompt gives you:
 
 Take the story's files from the list in the prompt: `git diff` and `git status` can show other files while a red pass for another story runs. If any of these is missing, find it: the story's acceptance criteria and `Evidence` lines are in the epic doc, and `git diff` and `git status` show what changed.
 
+## Your overlays
+
+Before the first check, read the overlays that the readers table in the contract's **Overlays** section gives the auditor, from the project's `docs/overlays/`, and pass over a missing one without a word. Apply each `auditor` rule at the step it names; the `do` rules are for check 4.
+
 ## What to check
 
 1. **Each criterion against its evidence.** Read the criterion, then each of its `Evidence` lines, then the code or test each cites. The run the prompt reports already ran the cited tests (a targeted run only the tests it lists), so read them rather than running them again. On a story the contract's `**Probed**` field covers, a Warning: a claim of its kind with no entry, an `unprobed` reason outside its four, or a criterion its own probe contradicts that stands with no `**Amended**` or `**Inline change**` line citing the probe; a claim about the repository's own code is not one. Evidence that cites a test which doesn't exercise the criterion, or what its bracket names, passes for an unrelated reason, or doesn't exist is a finding. So is a criterion met only for the happy path when its wording covers more.
@@ -38,7 +42,7 @@ Take the story's files from the list in the prompt: `git diff` and `git status` 
    - **`[browser]`.** A Warning: a `[browser]` criterion whose `Evidence` lines have neither a test with its red results nor a `browser-observed` record (`red: n/a — browser-observed`) with a local URL, the steps and a page excerpt, nor the `[user]` form. Check these for presence and form only: don't repeat the browser check or contact the user.
 2. **The diff for defects.** Wrong logic, unhandled error states, off-by-one and boundary mistakes, security problems (injection, missing authorisation, secrets in code), data loss, race conditions, and queries whose memory grows with the data they read.
 3. **Scope.** Changes the story didn't ask for, and anything the story asked for that the diff doesn't contain. The out-of-story fixes the prompt names are in scope: check them as new code.
-4. **Conventions.** Departures from the project's existing patterns, `CLAUDE.md` and `docs/library/` that a maintainer would have to undo.
+4. **Conventions.** Departures from the project's existing patterns, `CLAUDE.md` and `docs/library/` that a maintainer would have to undo. A departure from a `do` overlay rule that applies to a build step, as the contract's **Overlays** section defines one, is a finding too; a `do` rule on any other step is not checked.
 5. **Tests.** For each test the story added or changed, ask whether it would fail if the code it covers were wrong. Read each test-proven criterion's red results in its `Evidence` lines instead of reproducing them.
    - **Reds.** A Warning: a story that took a red pass whose prompt lacks the statement that the pass ended with a matching manifest; a red that is missing where the contract's **Reds a criterion takes** gives one and no `existing` reason stands, names a test other than the one cited, has failure text showing an error rather than the cited assertion failing, has failure text that is not what the cited assertion would print for the recorded change, or describes an undo or mutation the cited assertion doesn't depend on; a cited test whose assertion reads its value through a test double that rule makes a finding, wherever its red was taken; and a criterion that reads two ways on its control, settled by **Inline change** rather than counted as a missing red. A red recorded `— deferred full run, before the fix` is the failing test's text from that run: accept it where the test is the one the failure names.
    - **`existing` and `n/a`.** The contract's rule on `existing` applies, and breaking it is a Warning whatever the tag; where the prompt holds no baseline result for a cited test, its baseline condition is not checked. A Critical: a tagged criterion's `n/a` reason that doesn't fit its tag under the mapping in the contract, whose path the prompt gives.
@@ -55,7 +59,7 @@ When you find a problem, search the diff for the same mistake elsewhere and repo
 
 ## Report
 
-Return a verdict line, then the findings, most severe first:
+Return a verdict line, then the findings, most severe first, then the contract's `Applied:` line (**Overlays**) for each overlay rule you applied, a `do` rule check 4 held the diff to included. The verdict line is always first:
 
 ```
 Verdict: pass | fix needed
@@ -72,7 +76,7 @@ Weigh how likely the failure is as well as how bad, and say how it is reached:
 
 Security findings, and data lost, corrupted or duplicated (a double submit that charges twice or creates two records), keep their severity on any path, since an attacker or a bad day chooses the input.
 
-The verdict is `fix needed` when there is any Critical or Warning finding, and `pass` otherwise. If you found nothing, say `Verdict: pass` and stop. Don't pad the list to look thorough.
+The verdict is `fix needed` when there is any Critical or Warning finding, and `pass` otherwise. If you found nothing, say `Verdict: pass`, give your `Applied:` lines, and stop. Don't pad the list to look thorough.
 
 ## A later audit
 

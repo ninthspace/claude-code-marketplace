@@ -6,17 +6,16 @@ The `whats-next` and `cpm-next-progress` mods parse these files, so the formats 
 
 | Artefact | Path | Written by |
 |---|---|---|
-| Discussion | `docs/discussions/{nn}-discussion-{slug}.md` | party; library sweep |
+| Discussion | `docs/discussions/{nn}-discussion-{slug}.md` | party; do, in the plugin's own repository (**Discussion record from `do`**) |
 | Brief | `docs/briefs/{nn}-brief-{slug}.md` | plan |
 | ADR (only for decisions that outlive one spec) | `docs/architecture/{nn}-adr-{slug}.md` | plan |
 | Spec | `docs/specifications/{nn}-spec-{slug}.md` | plan |
 | Epic | `docs/epics/{parent}-{seq}-epic-{slug}.md` | plan (structure), do (status, signals), library (signal marks) |
-| Retro (legacy) | `docs/retros/{nn}-retro-{slug}.md` | no skill writes one; library reads them and marks observations retired |
 | Review | `docs/reviews/{nn}-review-{slug}.md` | review |
 | Quick change record | `docs/quick/{nn}-quick-{slug}.md` | do; library (signal marks) |
-| Reference library | `docs/library/*.md` | library, the user, or do (`lessons-learned.md` entries); every skill reads it |
+| Reference library | `docs/library/*.md` | library, or the user; every skill reads it |
+| Overlay (see **Overlays**) | `docs/overlays/{name}.md` | do, on the user's yes to a candidate or a rewording; library learn. Read by the skills and agents in **Overlays**' readers table |
 | Persona roster override | `docs/agents/roster.yaml` | the user; replaces the plugin default entirely |
-| Fixed-in list | `shared/fixed.md` at the plugin root | the maintainer, with each release that fixes a `process` failure; library reads it |
 | Test-run rules | `shared/test-runs.md` at the plugin root | the maintainer; `do` and the auditor read it |
 
 Read all of these as context whenever they bear on the work. Files from CPM v3, including legacy flat epics (`{nn}-epic-{slug}.md`) and coverage matrices (`*-coverage-*.md`), are valid input. This plugin does not create coverage matrices; the `**Satisfies**` field on each story carries the traceability instead.
@@ -194,7 +193,7 @@ The criterion line itself is never edited to record verification, so its text st
 
 ### Fields `do` may add to a story
 
-- `**Signal**: {class-slug} — {project | process} — {what failed, one line} ({file and step, rule or check involved})`, also in a `docs/quick/` record; see **Signals**.
+- `**Signal**: {class-slug} — {what failed, one line} ({file and step, rule or check involved})`, also in a `docs/quick/` record; see **Signals**.
 - `**Test run**: {n} ({f} full, {t} targeted) — {full | targeted | none} — {command}: {passed} passed, {failed} failed in {length} — tree {hash} — {reason; …}{ — the changed file → tests that run it; …}`, also in a `docs/quick/` record (a deferred run's line gives its reasons, then the mapping). One line in the story's header block, before `**Acceptance Criteria**`, with no sub-bullets, rewritten on every test run by `do` (not by a red pass, the pre-build run of the independent tests or an auditor probe) and describing the story's last test run (the one the next audit is handed, or the deferred full run), its `flaky: {test}` reasons excepted (`shared/test-runs.md`). `{n}` counts the story's runs, `{f}` and `{t}` its full and targeted runs; `{failed}` counts failures and errors; `{length}` is the runner's serial length (`95s`, `31m 4s`), for readers, absent on lines written before 0.23.0; a run of zero tests is not a pass; a run over several test runners gives a command and counts for each; `none` (no non-exempt file changed) keeps `{n} ({f} full, {t} targeted)` unchanged (`0 (0 full, 0 targeted)` for a story with no earlier line) and carries no command, pass/fail counts or hash. The rules for the run, the reasons and `{hash}` are in `shared/test-runs.md`.
 - `{git common dir}/cpm-next/run-lengths`, not a story field: one line appended after every full and runner run, the baseline included, `{YYYY-MM-DD} {full | runner} tree {hash} — {runner}: {seconds}s{ ({part}: {seconds}s, …)}; …`, each runner's length serial (its parts' lengths summed). `{git common dir}/cpm-next/runs/{run}`, while a watched run (`do`'s `watch.md`) goes on: its PID and that process's start time (one of each per part a split run starts on its own), command, parts, snapshot, expected length, output and exit-code paths, and a `tree` line naming the checkout.
 - `**Scratch**: {absolute path}` while a red pass runs, naming `{absolute git common dir}/cpm-next/scratch/{epic file stem}-{story}/` (or `quick-{nn}/`), the directory that holds the copies of the files being changed, a `manifest` of the working tree's changed paths with their blob hashes, and a `tree` file naming the checkout the pass runs in; the line and the directory are removed once the files are restored and the manifest compared.
@@ -207,31 +206,88 @@ The criterion line itself is never edited to record verification, so its text st
 
 ### Fields on the epic header
 
-- `**Lessons**: {lesson reference} (Story {N}), {lesson reference} (build), …` names the library lessons, signals and retro observations that bear on the epic. Optional; omitted when none bears. A lesson reference is one of `{library path} → "{heading, verbatim}"`, `{library path} → amendment {class slug} ({YYYY-MM-DD})`, `{library path} → amendment from {retro path} → "{opening words of the observation}"` (an amendment with no `**Class**`), `{retro path} → "{opening words of the observation}"` or a signal reference. `(Story {N})` marks a lesson a criterion of that story reflects, listed once per such story; `(build)` one about how to build, which no criterion needs.
+- `**Lessons**: {lesson reference} (Story {N}), {lesson reference} (build), …` names the overlay rules and signals that bear on the epic. Optional; omitted when none bears. A lesson reference is `{overlay path} → "{heading, verbatim}"` or a signal reference; a reference in an older form is read as it stands. A `**Lessons**` or `recurs:` reference whose target no longer exists is spent: it is read as naming nothing, and is not a finding. `(Story {N})` marks a lesson a criterion of that story reflects, listed once per such story; `(build)` one about how to build, which no criterion needs.
 
 ## Signals
 
 A signal records a failure `do` found, on the story or in the `docs/quick/` record where it happened, so that the second occurrence can be recognised:
 
-`**Signal**: {class-slug} — {project | process} — {what failed, one line} ({file and step, rule or check involved}){ — cpm-next {version}}{ — recurs: {reference} ({why it matches})}{ — raised {YYYY-MM-DD}}{ — promoted {YYYY-MM-DD}}{ — declined {YYYY-MM-DD}}`
+`**Signal**: {class-slug} — {what failed, one line} ({file and step, rule or check involved}){ — recurs: {reference} ({why it matches})}{ — raised {YYYY-MM-DD}}{ — promoted {YYYY-MM-DD}}{ — declined {YYYY-MM-DD}}`
 
 For example:
 
 ```markdown
-**Signal**: check-cannot-fail — process — a must-not criterion passed with its control removed (cpm-next/skills/plan/SKILL.md Epics) — cpm-next 0.11.0
-**Signal**: spec-drift — project — the criterion named a file the spec never listed (src/Exports/Report.php)
+**Signal**: check-cannot-fail — a must-not criterion passed with its control removed (cpm-next/skills/plan/SKILL.md Epics)
+**Signal**: spec-drift — the criterion named a file the spec never listed (src/Exports/Report.php)
 ```
 
-- `project` means the cause is in this codebase; `process` means a cpm-next rule could have prevented it, and the parenthesis then names the cpm-next file and step. A `process` signal also carries ` — cpm-next {version}`, the `version` in the installed plugin's `.claude-plugin/plugin.json`, so a report can tell a failure a later release fixed from one still open; a `project` signal carries it only with a `recurs:` suffix, so a sweep can tell a recurrence after a fix from one before it.
-- A class slug is kebab-case and names the kind of failure, not the instance. Reuse a slug already in use, a library lesson's `**Class**` or a seed before making one; use a narrower slug when one class holds two distinct rules. Seeds: `check-cannot-fail`, `shared-state-collision`, `unprovable-in-session`, `instance-not-rule`, `spec-drift`, `fix-not-carried-through`, `definition-in-two-places`, `missed-regression`, `decision-relitigated`, `shared-assumption`, `identity-key`.
-- A signal reference is `{epic path} → Story {N} → {slug}` or `{quick path} → {slug}`. The `recurs` reference is any lesson reference form under **Fields on the epic header**, or a signal reference.
-- `raised` marks a signal listed as a promotion candidate; `promoted` one written to the library; `declined` one the user refused. A signal matching a declined one is declined too.
+- The parenthesis names the file and step where the failure happened, or the cpm-next file and step whose rule could have prevented it.
+- A class slug is kebab-case and names the kind of failure, not the instance. Reuse a slug from an overlay's `**Class**` lines first, then one already in a signal, then a seed, before making one; use a narrower slug when one class holds two distinct rules. Seeds: `check-cannot-fail`, `shared-state-collision`, `unprovable-in-session`, `instance-not-rule`, `spec-drift`, `fix-not-carried-through`, `definition-in-two-places`, `missed-regression`, `decision-relitigated`, `shared-assumption`, `identity-key`.
+- A signal reference is `{epic path} → Story {N} → {slug}` or `{quick path} → {slug}`. The `recurs` reference is an overlay rule in the lesson reference form under **Fields on the epic header**, or a signal reference.
+- A mark is appended to the end of the line's text, before any trailing spaces.
+- `raised` marks a signal listed as a promotion candidate; `promoted` one written to an overlay or, in the plugin's own repository, to a discussion record (**Discussion record from `do`**); `declined` one the user refused. `do` **Signals** says how a repeat is routed and marked.
+
+A signal written in the old form, with a second field after its slug and a version segment at its end, is read as it stands, with that field and that segment ignored.
 
 A signal that never recurs is never read as context or reported.
 
-## Retro (legacy)
+## Overlays
 
-Retros in `docs/retros/` are legacy input that no skill writes, and `library` defines their format, reads them and marks their observations retired.
+An overlay holds the rules one repository adds to a cpm-next skill or agent. There is one file per layer, at `docs/overlays/{name}.md`, `{name}` one of `plan`, `do`, `review`, `auditor` and `test-writer`, in every repository, a `docs/cpm/` layout included. No mod parses an overlay.
+
+```markdown
+# Overlay: {name}
+
+## {rule title}
+**Step**: {file under the plugin root} → {heading}{ {n}}
+**Class**: {class-slug}
+**Added**: {YYYY-MM-DD} — cpm-next {version}
+**Source**: {signal reference}, … | {former path} → "{heading or opening words}", …
+**Reworded**: {YYYY-MM-DD} — {signal reference}
+
+{The rule: what the reader does at that step in this repository, written to stand on its own.}
+```
+
+- **Step** names where the rule applies: a heading of the file, and `{n}` a numbered item or a bullet's bold lead-in under it, such as `skills/do/SKILL.md → The loop 4` or `agents/auditor.md → What to check 4`. A **build step** is `skills/do/SKILL.md → The loop` items 1 to 5, or any heading of `skills/do/worktree.md`.
+- **Class** is chosen by the slug rule in **Signals**.
+- **Added** gives the day the rule was written and the `version` in the installed plugin's `.claude-plugin/plugin.json`, the release whose text the `**Step**` was read against.
+- **Source** gives, for a rule `do` wrote, the signal references of its candidate; for a rule `library learn` converted, each item converted: a signal's reference, and `{former path} → "{heading or opening words}"` for any other item, kept as provenance after that item is deleted.
+- **Reworded** is appended once per rewording, naming the signal whose repeat showed the rule did not hold, and the rule text is rewritten in place. An entry with none has no such line.
+- A rule is retired by deleting its entry.
+
+**Precedence.** `CLAUDE.md` wins over an overlay rule, and an overlay rule wins over the plugin's own text and over `docs/library/`. Between two overlay rules that disagree, the one whose latest `**Added**` or `**Reworded**` date is later wins; on the same date, the one later in its file, and between two files, the one in the file later in the list of names above.
+
+**Readers.** Each reader reads the overlays its row gives, and applies each rule at the step the rule names:
+
+| Reader | Overlays it reads |
+|---|---|
+| `plan` | `plan` |
+| `review` | `plan`, `review` |
+| `do` | `do`; `plan` whenever it writes or edits a criterion, a small change's record included |
+| `auditor` agent | `auditor`, `do` |
+| `test-writer` agent | `test-writer` |
+| `do`'s recurrence check (**Signals** in `do`) | all five |
+
+**Report lines.** Two lines the readers write, in these forms:
+
+- `Applied: {overlay path} → "{heading}"{ — overrides {skill} {step}}`, one for each rule the reader applied (it reached the step the rule names and acted on the rule there), in its closing report under the heading the reader names. ` — overrides {skill} {step}` is added where the rule departs from the plugin's text, `{skill}` the skill or agent and `{step}` the rule's `**Step**` heading and item.
+- The start-up line, written by a reader that names it when it starts: `{n} items wait to become overlay rules: run /cpm-next:library learn`, `{n}` the count of the items `library` **Learn** collects. The reader then carries on. It is not written when the count is zero.
+
+## Discussion record from `do`
+
+In the plugin's own repository, `do` writes the candidate plugin changes the user says yes to into one discussion record per run, `docs/discussions/{nn}-discussion-{slug}.md`, numbered as **Numbering** says, for `/cpm-next:plan`. The record is created at the run's first yes, and each later yes in the same run is appended to it:
+
+```markdown
+# Discussion: {Title}
+
+**Date**: {YYYY-MM-DD}
+**Status**: Concluded
+
+## {cpm-next file} → {step}
+**Signals**: {signal reference}, …
+
+{The change proposed.}
+```
 
 ## Review
 
@@ -293,30 +349,18 @@ All six fields are required. Filenames are kebab-case with no number prefix.
 
 Combine rows freely; an API contract is usually `spec`, `epics`, `do`.
 
-A lesson reaches the library as an entry in `docs/library/lessons-learned.md`, or, when it changes what an existing document says, as an amendment block appended to that document (`do` **Finishing** and `library` say which writes which):
+`do` writes no lessons to the library; repeated failures become overlay rules (**Overlays**). An amendment block, appended to a library document by the user, records a change to what the document says, and `library` consolidate folds it into the body:
 
 ```markdown
 ## Amendment — {YYYY-MM-DD}
 
-**Source**: {signal references, or {retro path} → {Category} → "{observation text, verbatim}"}
+**Source**: {where the change came from}
 **Class**: {slug}
 
 {The rule, how a criterion or check shows it holds, and the layer that owns it; what should change in this document.}
 ```
 
-`lessons-learned.md` has one front-matter block, titled `Promoted Lessons` (an existing `Promoted Retro Lessons` title stays), whose `scope` is the union of its entries' scopes. Entries are appended and never rewritten:
-
-```markdown
-## {Lesson title}
-**Promoted**: {YYYY-MM-DD}
-**Class**: {slug}
-**Source**: {signal references, or {retro path} → {Category} → "{observation text, verbatim}"}
-**Scope**: {scope values for this lesson}
-
-{The rule, how a criterion or check shows it holds, and the layer that owns it, written to stand on its own.}
-```
-
-Either way, `last-reviewed` in the document's front-matter moves to today. A lesson whose `**Class**` is already in the library and states the same rule is never promoted a second time, confirmed by reading; a lesson with no `**Class**` that describes the same rule counts as a match.
+`last-reviewed` in the document's front-matter moves to today when an amendment is appended or folded.
 
 ## Amending an existing artefact
 

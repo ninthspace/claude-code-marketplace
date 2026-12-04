@@ -7,7 +7,7 @@ effort: low
 
 # Status
 
-Tell the user, in one screen, where the project stands and what to run next. Read `docs/` and git, and write nothing.
+Tell the user, in one screen, where the project stands and what to run next. Read `docs/`, git and the installed plugin's skill and agent files (at the plugin root, two levels above this skill's directory), and write nothing.
 
 `shared/artifacts.md`, two levels above this skill's directory, defines the status vocabulary, the unblocked-story rule and the evidence format.
 
@@ -26,7 +26,8 @@ A path to an epic or spec in `$ARGUMENTS` narrows the report to that artefact an
   - stories waiting on a user check. A story waits on a user check when all four hold: everything named in its own `**Blocked by**` and in its epic's `**Blocked by**` is `Complete`; its `**Status**` has no ` — blocked:` note and no criterion has an indented `- Not met:` line; at least one criterion has no `Evidence` line; and every criterion without `Evidence` is tagged `[user]` or has an indented `- Waiting on user:` line. It keeps its `Pending` or `In Progress` status: report it here, not as work in flight, with the steps of each criterion that has no `Evidence` line (the text of its `- Waiting on user:` line where it has one), and recommend carrying them out and then running `/cpm-next:do {epic}` to record the result.
 - **Reviews**: each record in `docs/reviews/`: its **Source** paths, its title (a `— Story N` title is a one-story review) and its **Date**, to tell which epics have been reviewed.
 - **Gaps**: specs with no epics.
-- **Legacy retros**: the count of observation bullets under `## Observations` in `docs/retros/` with no `**Retired` marker; report it with `/cpm-next:library learn` while any remain.
+- **Learning to convert**: the count of the items `library` **Learn** collects (the plugin's `skills/library/SKILL.md`); report it with `/cpm-next:library learn` while any remain.
+- **Overlays**: each overlay in `docs/overlays/` (the contract's **Overlays**) with its rule count, or that there are none. Flag a rule whose `**Step**` names a file, heading or item that the plugin's file at that path under the plugin root does not hold.
 - **Suspect records**: a status outside the vocabulary, a `Complete` story with a criterion that has no `Evidence` line (a legacy story-level `**Evidence**` field counts), a `Complete` epic with a story that isn't, and a story with no `**Signal**:` field line that has an indented `- Not met:` line, a ` — blocked:` note or an `**Audit**` line with findings fixed, unless it ends ` — full run due: …` or reads `fix due (…)` (checked only in an epic where another story holds a `**Signal**:` field, a line that starts with that text and not a template quoted in prose, or when the story isn't `Complete`; a `pass` with no findings fixed is not suspect). Report these without interpreting them.
 - **Git**: the branch, uncommitted changes, and recent commit subjects: the last few days' if there was activity today, otherwise the last twenty.
 
@@ -43,7 +44,6 @@ Write for someone picking the project up cold:
   - `/cpm-next:do {epic} --parallel check` when two or more of its stories are unblocked at once;
   - `/cpm-next:plan {spec}` for a spec without epics or a pending pivot;
   - `/cpm-next:review {epic}` before a large epic's first run, unless a review record covers it (its **Source** names the epic's path, its title has no `— Story N`, and it is dated on or after the epic's latest-dated `**Amended**` line, in the header form or a story's, the date read from either as the contract's **Amending an existing artefact** says);
-  - `/cpm-next:library learn` while legacy retro observations or signals marked raised wait;
-  - `/cpm-next:library sweep` when a spec is finished (every one of its epics `Complete`, or open only for stories waiting on the user), preceded by `/cpm-next:library sweep add {this repository's path}` when `~/.claude/cpm-next/repos.txt` does not list it.
+  - `/cpm-next:library learn` while any item `library` **Learn** collects remains, or a signal marked raised waits.
 
 When no CPM artefacts exist, say so in one line and suggest `/cpm-next:party` or `/cpm-next:plan`.

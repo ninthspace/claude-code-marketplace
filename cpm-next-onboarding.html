@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.24.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.25.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -245,7 +245,7 @@
           <tr><td><code>/cpm-next:plan</code></td><td>Writes whatever is missing of brief, spec and epics, from whatever already exists</td><td>The artefacts down to the epics exist and trace upward</td></tr>
           <tr><td><code>/cpm-next:review</code></td><td>Independent challenge of the epics before they are built</td><td>Critical and Warning findings are fixed or waiting on you</td></tr>
           <tr><td><code>/cpm-next:do</code></td><td>Builds stories, verifies each acceptance criterion with evidence, and has each story audited</td><td>Every story in scope is Complete and the tests pass</td></tr>
-          <tr><td><code>/cpm-next:library</code></td><td>Curates reference documents in <code>docs/library/</code> that planning and building read, and promotes failures that recur into lessons</td><td>Documents carry complete front-matter, and the lessons you chose are promoted</td></tr>
+          <tr><td><code>/cpm-next:library</code></td><td>Curates reference documents in <code>docs/library/</code> that planning and building read, and converts a repository's lessons, retro observations and recurring signals into overlay rules with <code>learn</code></td><td>Documents carry complete front-matter, and the groups you accepted are overlay rules</td></tr>
           <tr><td><code>/cpm-next:status</code></td><td>Read-only report of where things stand and the next command to run</td><td>Nothing is written</td></tr>
         </tbody>
       </table>
@@ -302,7 +302,7 @@
 **Date**: 2026-10-08
 **Status**: Pending
 **Blocked by**: —
-**Lessons**: docs/library/lessons-learned.md → "Exports stream their rows" (build)
+**Lessons**: docs/overlays/plan.md → "Exports stream their rows" (build)
 
 <span class="k">## Export the filtered report as CSV</span>
 **Story**: 1
@@ -330,7 +330,7 @@
 **Effort**: low
 **Model**: haiku</code></pre>
     <p class="small dim">Status values: <code>Pending</code>, <code>In Progress</code>, <code>Complete</code>. Epics may also be <code>Superseded</code> or <code>Withdrawn</code>, which only you set. A story is unblocked when everything its own and its epic's <code>**Blocked by**</code> name is <code>Complete</code> (or the field is <code>—</code>); <code>do</code> closes a story in the edit that writes its <code>**Audit**</code> line, so its audit fixes land first. A dependency on another epic names it by filename prefix, for example <code>Epic 28-01-epic-setup</code>.</p>
-    <p class="small dim">Each criterion's tag says who or what proves it: <code>[unit]</code>, <code>[feature]</code> and <code>[integration]</code> a test, <code>[browser]</code> a rendered page, <code>[manual]</code> a step <code>do</code> carries out, <code>[user]</code> only you (a deploy, a production run, a sign-off). A criterion saying what must not happen names its own control, so it fails if the feature does nothing. <code>**Lessons**</code> names the library lessons and recurring failures the criteria reflect.</p>
+    <p class="small dim">Each criterion's tag says who or what proves it: <code>[unit]</code>, <code>[feature]</code> and <code>[integration]</code> a test, <code>[browser]</code> a rendered page, <code>[manual]</code> a step <code>do</code> carries out, <code>[user]</code> only you (a deploy, a production run, a sign-off). A criterion saying what must not happen names its own control, so it fails if the feature does nothing. <code>**Lessons**</code> names the overlay rules and recurring signals the criteria reflect.</p>
   </div>
 </section>
 
@@ -352,7 +352,7 @@
 - A user without the reports permission receives a 403 response `[feature]`
   <span class="ok">- Evidence: "forbids users without the reports permission", tests/Feature/LoansCsvExportTest.php:41 — red: Expected response status code [403] but received 200. with lines undone in routes/web.php:58</span>
 
-<span class="ok">**Signal**: unbounded-query — project — export loaded every loan before filtering (LoansExportController.php:28, audit check 2)</span>
+<span class="ok">**Signal**: unbounded-query — export loaded every loan before filtering (LoansExportController.php:28, audit check 2)</span>
 <span class="ok">**Audit**: pass (2026-10-08), 2 findings fixed</span></code></pre>
     <ul class="bullets">
       <li>Each criterion gets its own indented <code>Evidence</code> line: a test and its <code>file:line</code>, or the manual step taken and what was seen. The criterion line itself is never edited.</li>
@@ -447,7 +447,7 @@
       <li><b>Takes stock.</b> Reads <code>docs/</code>, <code>README.md</code>, <code>CLAUDE.md</code> and, in a brownfield project, the code and test setup. It says what exists, what is missing and what this run will produce, then carries on.</li>
       <li><b>Asks once.</b> Questions only you can answer, which would change scope, cost or a hard-to-reverse choice, come in one batch of up to four, each with a recommended default. Everything else it decides and records under Assumptions.</li>
       <li><b>Writes what is missing.</b> Brief if needed, then the spec (MoSCoW requirements with labels such as <code>FR1</code>, measurable NFRs, decisions, scope, testing strategy), then epics. A non-trivial spec goes through a challenge pass by two or three personas first, and the findings are recorded in the spec.</li>
-      <li><b>Applies what the project has learned.</b> Library lessons and recurring failures that bear on an epic are written into its criteria and named in its <code>**Lessons**</code> line. Criteria are tagged by who proves them, and a spec's <code>[user]</code> checks go in one final user-checks epic, so no other work waits on you.</li>
+      <li><b>Applies what the project has learned.</b> The rules in <code>docs/overlays/plan.md</code> that bear on an epic are written into its criteria and named in its <code>**Lessons**</code> line. Criteria are tagged by who proves them, and a spec's <code>[user]</code> checks go in one final user-checks epic, so no other work waits on you.</li>
       <li><b>Finishes</b> with three headings: <b>Needs you</b>, <b>Written</b> and <b>Next</b> (the <code>do</code> command to run in a new session, after <code>/clear</code>), then takes you through each <b>Needs you</b> item one at a time, with a recommendation, and runs <code>/cpm-next:review</code> on the epics that qualify.</li>
     </ol>
     <p class="small dim">To talk an idea through first, run <code>/cpm-next:party {topic}</code>, type <b>wrap up</b> when done, then <code>/cpm-next:plan {record path}</code>. Do not type "exit" or "quit": those close Claude Code itself.</p>
@@ -510,9 +510,9 @@
 <pre><code>/cpm-next:status</code></pre>
     <p>A read-only, one-screen report from <code>docs/</code> and git. Nothing is written.</p>
     <div class="grid three">
-      <div class="card"><h3>Where it stands</h3><p>What the project is, what has been built, recent work, and what is in flight.</p></div>
-      <div class="card"><h3>Needs you</h3><p><code>**Pivot deferred**</code> lines, blocked stories with their reason, stories waiting on your check with their steps, lessons waiting for your yes or no, open discussions, and suspect records such as a <code>Complete</code> story with a criterion that has no evidence. Each comes with a recommendation.</p></div>
-      <div class="card"><h3>Next</h3><p>The commands worth running, most useful first.</p></div>
+      <div class="card"><h3>Where it stands</h3><p>What the project is, what has been built, recent work, and what is in flight; the overlays in <code>docs/overlays/</code> with their rule counts, a rule whose step the plugin no longer holds flagged.</p></div>
+      <div class="card"><h3>Needs you</h3><p><code>**Pivot deferred**</code> lines, blocked stories with their reason, stories waiting on your check with their steps, candidate overlay rules and rewordings waiting for your yes or no, learning waiting for <code>library learn</code>, open discussions, and suspect records such as a <code>Complete</code> story with a criterion that has no evidence. Each comes with a recommendation.</p></div>
+      <div class="card"><h3>Next</h3><p>The commands worth running, most useful first, <code>/cpm-next:library learn</code> among them while learning waits to be converted.</p></div>
     </div>
     <p>Then finish the epic: <code>/cpm-next:do docs/epics/01-01-epic-loans-csv-export.md</code>.</p>
   </div>
@@ -569,11 +569,11 @@
       <div class="card">
         <h3>How it learns</h3>
         <ul class="bullets">
-          <li><code>do</code> writes a <code>**Signal**</code> when an audit finding holds, a story is blocked, or a criterion is amended: a class slug, and whether the cause is the <code>project</code> or the cpm-next <code>process</code>.</li>
-          <li>A one-off is never reported. When a <code>project</code> signal matches one in another epic, it becomes a promotion candidate under <b>Needs you</b>: a yes writes a lesson to <code>docs/library/lessons-learned.md</code>, which <code>plan</code> applies from then on.</li>
-          <li><code>/cpm-next:library learn</code> promotes in batches. <code>/cpm-next:library sweep</code> reads the repositories listed in <code>~/.claude/cpm-next/repos.txt</code>, their <code>process</code> signals and the lessons whose owner is a cpm-next skill, and reports failures found in two or more, or in one where a failure came back after it was recorded, as candidates for a plugin change. <code>sweep add</code> takes a repository or a folder of them, and <code>do</code> suggests a sweep when a run finishes a spec or writes a lesson.</li>
+          <li><code>do</code> writes a <code>**Signal**</code> when an audit finding holds, a story is blocked, or a criterion is amended: a class slug, what failed, and the file and step involved.</li>
+          <li>A one-off is never reported. A signal that repeats is routed: against an overlay rule, a rewording of that rule under <b>Needs you</b>; matching a waiting candidate, it joins it; matching a declined signal, it is declined; otherwise a <b>candidate overlay rule</b> under <b>Needs you</b>. A yes writes the rule to <code>docs/overlays/{plan,do,review,auditor,test-writer}.md</code>, and the skill or agent that reads it follows it from then on, reporting an <code>Applied:</code> line. An overlay rule wins over the plugin's text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it.</li>
+          <li>Each repository learns for itself. Run <code>/cpm-next:library learn</code> once in a repository with existing lessons-learned entries, retros or recurring signals: it converts them into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Until then those lessons are not read.</li>
         </ul>
-        <p class="small dim">No skill writes retros. An older project's <code>docs/retros/</code> is read as legacy input until <code>library learn</code> retires its observations.</p>
+        <p class="small dim">No skill writes retros or reads them as context; <code>library learn</code> converts an older project's <code>docs/retros/</code> and deletes them once emptied.</p>
       </div>
     </div>
   </div>
@@ -693,9 +693,7 @@ claude plugin update cpm-next@ninthspace-marketplace   <span class="c"># and eac
       <div class="card">
 <pre><code><span class="c"># Library</span>
 /cpm-next:library {path|URL}      <span class="c"># import</span>
-/cpm-next:library learn           <span class="c"># promote recurring signals</span>
-/cpm-next:library sweep           <span class="c"># process failures and lessons across repos</span>
-/cpm-next:library sweep add {path} <span class="c"># a repo, or a folder of them</span>
+/cpm-next:library learn           <span class="c"># lessons and retros into docs/overlays/</span>
 /cpm-next:library consolidate     <span class="c"># back-fill front-matter</span>
 /cpm-next:library consolidate {path}
 
