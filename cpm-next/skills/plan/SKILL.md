@@ -9,7 +9,7 @@ effort: medium
 
 Write the planning artefacts `do` needs to build the right thing: only what's missing, at the depth the work needs. The brief, spec and epics are outputs, not stages to walk through.
 
-Read `shared/artifacts.md`, at the plugin root two levels above this skill's directory, before writing anything. Other tools parse these files, so its formats, paths, numbering and status values are fixed.
+Read `shared/artifacts.md` and `shared/planning-formats.md`, at the plugin root two levels above this skill's directory, before writing anything. Other tools parse the artefacts, so their formats, paths, numbering and status values are fixed.
 
 ## Done means
 
@@ -27,7 +27,7 @@ When you start, write the contract's start-up line (**Overlays**).
 Read what exists before asking anything:
 
 - The overlays the contract's readers table gives `plan` (**Overlays**), before anything else, and again after an overlay is written in this run. Apply each rule at the step it names. Pass over a missing overlay, or a missing `docs/overlays/`, without a word.
-- `docs/` in full, leaving out the `docs/library/` files whose name ends in `lessons-learned.md` and the `docs/retros/` folder, and planning material outside CPM's shape: `PRD.md`, `README.md`, `CLAUDE.md`, issue text the user pastes.
+- What bears on the work, so the plan builds on what the project has already decided, deferred and recorded about it. At least: the document the run starts from (with no argument, the discussion headers and the spec and epic lists that choose it, as `$ARGUMENTS` below says); the specs, epics, ADRs and review records of the area the work changes; `docs/library/`, except the files whose name ends in `lessons-learned.md`; every open `**Pivot deferred**` line; and a search of the rest of `docs/` for the terms the work uses, with each hit read where it bears on the work. Leave out the `docs/retros/` folder throughout. Also planning material outside CPM's shape: `PRD.md`, `README.md`, `CLAUDE.md`, issue text the user pastes.
 - In a brownfield project, the code: stack, conventions, the modules the work touches, the test setup and test command. For a large codebase, give each area to its own subagent on `opus`, in parallel, and check each report against the files it cites. For a plain lookup, use the `cpm-next:scout` agent.
 - `$ARGUMENTS`: a description, a path, a target, or nothing. With nothing, the likely starting point is the most recent unconcluded discussion or the most recent spec without epics; say which you picked.
 

@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.26.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.27.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -444,7 +444,7 @@
     <h2>Plan</h2>
 <pre><code>/cpm-next:plan a CSV export for the loans report</code></pre>
     <ol class="steps">
-      <li><b>Takes stock.</b> Reads <code>docs/</code>, <code>README.md</code>, <code>CLAUDE.md</code> and, in a brownfield project, the code and test setup. It says what exists, what is missing and what this run will produce, then carries on.</li>
+      <li><b>Takes stock.</b> Reads what in <code>docs/</code> bears on the work (the specs, epics, ADRs and reviews of the area, the library, open <code>**Pivot deferred**</code> lines, and a search of the rest), <code>README.md</code>, <code>CLAUDE.md</code> and, in a brownfield project, the code and test setup. It says what exists, what is missing and what this run will produce, then carries on.</li>
       <li><b>Asks once.</b> Questions only you can answer, which would change scope, cost or a hard-to-reverse choice, come in one batch of up to four, each with a recommended default. Everything else it decides and records under Assumptions.</li>
       <li><b>Writes what is missing.</b> Brief if needed, then the spec (MoSCoW requirements with labels such as <code>FR1</code>, measurable NFRs, decisions, scope, testing strategy), then epics. A non-trivial spec goes through a challenge pass by two or three personas first, and the findings are recorded in the spec.</li>
       <li><b>Applies what the project has learned.</b> The rules in <code>docs/overlays/plan.md</code> that bear on an epic are written into its criteria and named in its <code>**Lessons**</code> line. Criteria are tagged by who proves them, and a spec's <code>[user]</code> checks go in one final user-checks epic, so no other work waits on you.</li>
@@ -511,7 +511,7 @@
     <p>A read-only, one-screen report from <code>docs/</code> and git. Nothing is written.</p>
     <div class="grid three">
       <div class="card"><h3>Where it stands</h3><p>What the project is, what has been built, recent work, and what is in flight; the overlays in <code>docs/overlays/</code> with their rule counts, a rule whose step the plugin no longer holds flagged.</p></div>
-      <div class="card"><h3>Needs you</h3><p><code>**Pivot deferred**</code> lines, blocked stories with their reason, stories waiting on your check with their steps, candidate overlay rules and rewordings waiting for your yes or no, learning waiting for <code>library learn</code>, open discussions, and suspect records such as a <code>Complete</code> story with a criterion that has no evidence. Each comes with a recommendation.</p></div>
+      <div class="card"><h3>Needs you</h3><p><code>**Pivot deferred**</code> lines, blocked stories with their reason, stories waiting on your check with their steps, candidates and rewordings waiting for your answer, learning waiting for <code>library learn</code>, open discussions, and suspect records such as a <code>Complete</code> story with a criterion that has no evidence. Each comes with a recommendation.</p></div>
       <div class="card"><h3>Next</h3><p>The commands worth running, most useful first, <code>/cpm-next:library learn</code> among them while learning waits to be converted.</p></div>
     </div>
     <p>Then finish the epic: <code>/cpm-next:do docs/epics/01-01-epic-loans-csv-export.md</code>.</p>
@@ -570,7 +570,7 @@
         <h3>How it learns</h3>
         <ul class="bullets">
           <li><code>do</code> writes a <code>**Signal**</code> when an audit finding holds, a story is blocked, or a criterion is amended: a class slug, what failed, and the file and step involved.</li>
-          <li>A one-off is never reported. A signal that repeats is routed: against an overlay rule, a rewording of that rule under <b>Needs you</b>; matching a waiting candidate, it joins it; matching a declined signal, it is declined; otherwise a <b>candidate overlay rule</b> under <b>Needs you</b>. A yes writes the rule to <code>docs/overlays/{plan,do,review,auditor,test-writer}.md</code>, and the skill or agent that reads it follows it from then on, reporting an <code>Applied:</code> line. An overlay rule wins over the plugin's text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it.</li>
+          <li>A one-off is never reported. A signal that repeats is routed: against an overlay rule, a rewording or retirement of that rule under <b>Needs you</b>, one recommended; matching a waiting candidate, it joins it; matching a declined signal, it is declined; otherwise a <b>candidate</b> under <b>Needs you</b> that lists each option that fits, in this order: more effort for such stories (a <code>plan</code> rule giving them <code>**Effort**: high</code>), retiring or narrowing the rule that caused or allowed the failure, and a new rule, recommending the first and saying why each other option does not fit. You choose an option, decline, or leave it for now. A rule you accept is written to <code>docs/overlays/{plan,do,review,auditor,test-writer}.md</code>, and the skill or agent that reads it follows it from then on, reporting an <code>Applied:</code> line. An overlay rule wins over the plugin's text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it.</li>
           <li>Each repository learns for itself. Run <code>/cpm-next:library learn</code> once in a repository with existing lessons-learned entries, retros or recurring signals: it converts them into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Until then those lessons are not read.</li>
         </ul>
         <p class="small dim">No skill writes retros or reads them as context; <code>library learn</code> converts an older project's <code>docs/retros/</code> and deletes them once emptied.</p>
@@ -707,7 +707,7 @@ claude plugin update cpm-next@ninthspace-marketplace   <span class="c"># and eac
 /reload-plugins</code></pre>
       </div>
     </div>
-    <p class="small dim">Artefact formats: <code>cpm-next/shared/artifacts.md</code>. Change log: <code>cpm-next/README.md</code>.</p>
+    <p class="small dim">Artefact formats: <code>cpm-next/shared/artifacts.md</code>, and for the brief, the spec's challenge, the review record and the library document, <code>cpm-next/shared/planning-formats.md</code>. Change log: <code>cpm-next/README.md</code>.</p>
   </div>
 </section>
 

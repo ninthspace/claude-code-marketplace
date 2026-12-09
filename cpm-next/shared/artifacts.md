@@ -1,6 +1,6 @@
 # cpm-next Artefact Contract
 
-The `whats-next` and `cpm-next-progress` mods parse these files, so the formats below are a contract: write them exactly, read them tolerantly.
+The `whats-next` and `cpm-next-progress` mods parse these files, so the formats below are a contract: write them exactly, read them tolerantly. `planning-formats.md`, the rest of the contract, holds the formats only `plan`, `review` and `library` write and read.
 
 ## Where things live
 
@@ -14,9 +14,10 @@ The `whats-next` and `cpm-next-progress` mods parse these files, so the formats 
 | Review | `docs/reviews/{nn}-review-{slug}.md` | review |
 | Quick change record | `docs/quick/{nn}-quick-{slug}.md` | do; library (signal marks) |
 | Reference library | `docs/library/*.md` | library, or the user; every skill reads it |
-| Overlay (see **Overlays**) | `docs/overlays/{name}.md` | do, on the user's yes to a candidate or a rewording; library learn. Read by the skills and agents in **Overlays**' readers table |
+| Overlay (see **Overlays**) | `docs/overlays/{name}.md` | do, on the user's answer to a candidate or a rewording; library learn. Read by **Overlays**' readers |
 | Persona roster override | `docs/agents/roster.yaml` | the user; replaces the plugin default entirely |
 | Test-run rules | `shared/test-runs.md` at the plugin root | the maintainer; `do` and the auditor read it |
+| Planning formats | `shared/planning-formats.md` | the maintainer; read by `plan`, `review` and `library` |
 
 Read all of these as context whenever they bear on the work. Files from CPM v3, including legacy flat epics (`{nn}-epic-{slug}.md`) and coverage matrices (`*-coverage-*.md`), are valid input. This plugin does not create coverage matrices; the `**Satisfies**` field on each story carries the traceability instead.
 
@@ -35,27 +36,6 @@ The first token of a `**Status**:` value is what tools read. Anything after ` �
 - Read `Done` as `Complete`; always write `Complete`.
 - A story `do` has to stop on (a `Not met` line, an audit finding left unresolved, a failure it can't explain) is marked blocked: it keeps its status and adds the note ` — blocked: {reason}`, so tools still read the first token. The note comes off when the user settles what blocked the story and nothing else still blocks it; `do` then resumes the story. A story waiting on the user is not blocked.
 - A story is unblocked when its `**Blocked by**` is `—` or every item it names is `Complete`, and every item its epic's `**Blocked by**` names is `Complete`. A `Superseded` or `Withdrawn` epic never satisfies a dependency.
-
-## Brief
-
-```markdown
-# Product Brief: {Title}
-
-**Date**: {YYYY-MM-DD}
-**Source**: {paths or "conversation"}
-
-## Problem
-## Vision
-## Users and Value
-## Key Features
-### Essential
-### Enhancing
-## Constraints
-## User Journeys
-## Assumptions
-```
-
-Omit a section that would only contain filler. Keep Assumptions: it is where anything decided without the user is recorded.
 
 ## Spec
 
@@ -94,13 +74,9 @@ Omit a section that would only contain filler. Keep Assumptions: it is where any
 ## Assumptions
 
 ## Challenge
-**Personas**: {name}, … ({YYYY-MM-DD})
-- {name}[ / {name}]: {finding} → Folded in: {where}
-- {name}[ / {name}]: {finding} → Rejected: {why}
-- {name}[ / {name}]: {finding} → Does not hold: {what the files show}
 ```
 
-`## Challenge` is written by a challenge pass and only by one: a spec with no pass has no section. Its first line is `**Personas**:`, the roster `name` values of the personas used, from the roster `review` uses (the project's `docs/agents/roster.yaml`, else the plugin's); it is the only field line in the section, and every other line is a bullet, one per finding after merging duplicates and one per part of a finding partly acted on. A pass that found nothing has the bullet `- none`. A later pass adds its own `**Personas**:` line and bullets below, and the latest bullet on a point governs. A change to a point a bullet decided appends ` — superseded ({YYYY-MM-DD}): {what changed}` to it, and the user's confirmation of a `Rejected` bullet appends ` — confirmed by the user ({YYYY-MM-DD})`.
+`planning-formats.md` gives the `## Challenge` section's form.
 
 `## Data Sources` is present only when the spec reads records from outside the codebase (an external API, a file feed, an import, a webhook), with one bullet per source.
 
@@ -225,7 +201,7 @@ For example:
 - A class slug is kebab-case and names the kind of failure, not the instance. Reuse a slug from an overlay's `**Class**` lines first, then one already in a signal, then a seed, before making one; use a narrower slug when one class holds two distinct rules. Seeds: `check-cannot-fail`, `shared-state-collision`, `unprovable-in-session`, `instance-not-rule`, `spec-drift`, `fix-not-carried-through`, `definition-in-two-places`, `missed-regression`, `decision-relitigated`, `shared-assumption`, `identity-key`.
 - A signal reference is `{epic path} → Story {N} → {slug}` or `{quick path} → {slug}`. The `recurs` reference is an overlay rule in the lesson reference form under **Fields on the epic header**, or a signal reference.
 - A mark is appended to the end of the line's text, before any trailing spaces.
-- `raised` marks a signal listed as a promotion candidate; `promoted` one written to an overlay or, in the plugin's own repository, to a discussion record (**Discussion record from `do`**); `declined` one the user refused. `do` **Signals** says how a repeat is routed and marked.
+- `raised` marks a signal listed as a promotion candidate; `promoted` one whose proposal the user accepted: an overlay rule written, reworded or retired, or a change in a discussion record (**Discussion record from `do`**); `declined` one the user refused. `do` **Signals** routes and marks a repeat.
 
 A signal written in the old form, with a second field after its slug and a version segment at its end, is read as it stands, with that field and that segment ignored.
 
@@ -243,7 +219,7 @@ An overlay holds the rules one repository adds to a cpm-next skill or agent. The
 **Class**: {class-slug}
 **Added**: {YYYY-MM-DD} — cpm-next {version}
 **Source**: {signal reference}, … | {former path} → "{heading or opening words}", …
-**Reworded**: {YYYY-MM-DD} — {signal reference}
+**Reworded**: {YYYY-MM-DD} — {signal reference}, …
 
 {The rule: what the reader does at that step in this repository, written to stand on its own.}
 ```
@@ -252,7 +228,7 @@ An overlay holds the rules one repository adds to a cpm-next skill or agent. The
 - **Class** is chosen by the slug rule in **Signals**.
 - **Added** gives the day the rule was written and the `version` in the installed plugin's `.claude-plugin/plugin.json`, the release whose text the `**Step**` was read against.
 - **Source** gives, for a rule `do` wrote, the signal references of its candidate; for a rule `library learn` converted, each item converted: a signal's reference, and `{former path} → "{heading or opening words}"` for any other item, kept as provenance after that item is deleted.
-- **Reworded** is appended once per rewording, naming the signal whose repeat showed the rule did not hold, and the rule text is rewritten in place. An entry with none has no such line.
+- **Reworded** is appended at each rewording or narrowing, naming the signals that led to it, with the rule text rewritten in place; an entry never reworded has none.
 - A rule is retired by deleting its entry.
 
 **Precedence.** `CLAUDE.md` wins over an overlay rule, and an overlay rule wins over the plugin's own text and over `docs/library/`. Between two overlay rules that disagree, the one whose latest `**Added**` or `**Reworded**` date is later wins; on the same date, the one later in its file, and between two files, the one in the file later in the list of names above.
@@ -288,79 +264,6 @@ In the plugin's own repository, `do` writes the candidate plugin changes the use
 
 {The change proposed.}
 ```
-
-## Review
-
-```markdown
-# Review: {Epic title, or Epic title — Story N, or Spec title — epics}
-
-**Date**: {YYYY-MM-DD}
-**Source**: {epic path}{, epic path …}
-**Reviewers**: {persona display names}{ — reused from the challenge: {name}, …}
-**Findings**: {n} ({critical} critical, {warning} warnings, {suggestion} suggestions){; {m} decided at challenge}
-
-## Summary
-
-## Findings
-- **[{Critical|Warning|Suggestion}]** {icon} **{persona}**: {finding}
-  → Story {N}{, criterion or task}: {what is wrong and why it matters}
-
-## Remediation
-- Fixed: {finding} → {what changed in the epic}
-- Needs you: {finding} → {the decision it waits on}
-- Not acted on: {finding} → {why}
-- Decided at challenge: {finding} → {spec path} **Challenge** ({date}): {names}: {recorded finding} → Rejected: {why}
-- Reopens challenge: {finding} → {recorded decision}; {what was done}
-```
-
-A finding decided at challenge is listed under Findings with its persona's severity and counted in `{n}` and in `{m}`; `Reopens challenge:` is the finding's single Remediation entry, in place of `Fixed:`, `Needs you:` or `Not acted on:`.
-
-A review of several epics lists every epic path in **Source**, in full and comma-separated (a prefix expanded, never a range), and takes the spec's title with `— epics`.
-
-Critical means the story can't be built correctly as written. Warning means it can be built but will probably go wrong. Suggestion means it would be better but won't go wrong.
-
-## Library document
-
-```markdown
----
-title: {Title}
-source: {original path or URL}
-added: {YYYY-MM-DD}
-last-reviewed: {YYYY-MM-DD}
-scope:
-  - {scope value}
-summary: >
-  {two to five sentences of constraints, decisions and rules, written for skills}
----
-
-{source content, unchanged}
-```
-
-All six fields are required. Filenames are kebab-case with no number prefix.
-
-`scope` holds v3 skill names, because v3 skills filter the library on them; cpm-next skills read every library document regardless. Choose by what the document constrains:
-
-| The document constrains | Scope values |
-|---|---|
-| what gets planned: requirements, domain rules, architecture | `discover`, `brief`, `architect`, `spec`, `epics` |
-| how code gets written: standards, conventions, API contracts | `do`, `quick`, `review` |
-| discussion: team norms, positions to argue from | `party`, `consult` |
-| everything: glossaries, domain language, team conventions | `all`, alone |
-
-Combine rows freely; an API contract is usually `spec`, `epics`, `do`.
-
-`do` writes no lessons to the library; repeated failures become overlay rules (**Overlays**). An amendment block, appended to a library document by the user, records a change to what the document says, and `library` consolidate folds it into the body:
-
-```markdown
-## Amendment — {YYYY-MM-DD}
-
-**Source**: {where the change came from}
-**Class**: {slug}
-
-{The rule, how a criterion or check shows it holds, and the layer that owns it; what should change in this document.}
-```
-
-`last-reviewed` in the document's front-matter moves to today when an amendment is appended or folded.
 
 ## Amending an existing artefact
 

@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.26.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.27.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -351,7 +351,7 @@
     <div class="grid g2">
       <div class="card acc">
         <h3>1. Take stock</h3>
-        <p>Reads <code>docs/</code>, other planning material such as a PRD or README, and in an existing codebase the code itself, along with the rules in its overlay, <code>docs/overlays/plan.md</code>. It then says what exists, what is missing and what this run will produce.</p>
+        <p>Reads what in <code>docs/</code> bears on the work (the area's specs, epics, ADRs and reviews, the library, and a search of the rest), other planning material such as a PRD or README, and in an existing codebase the code itself, along with the rules in its overlay, <code>docs/overlays/plan.md</code>. It then says what exists, what is missing and what this run will produce.</p>
       </div>
       <div class="card acc">
         <h3>2. Ask once</h3>
@@ -683,14 +683,14 @@
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Recurs</div><div class="p">— recurs:</div><div class="w">an overlay rule, or the same class in another story</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
-      <div class="node"><div class="t">Candidate</div><div class="p">Needs you</div><div class="w">raised once; you say yes or no</div></div>
+      <div class="node"><div class="t">Candidate</div><div class="p">Needs you</div><div class="w">raised once; you pick an option or decline</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Overlay rule</div><div class="p">docs/overlays/</div><div class="w">plan, do, review, auditor or test-writer</div></div>
       <div class="arrow" aria-hidden="true">&rarr;</div>
       <div class="node"><div class="t">Applied</div><div class="p">Applied: line</div><div class="w">the reader follows it at its step and says so</div></div>
     </div>
     <div class="grid g3">
-      <div class="card"><h3>Repeats are routed</h3><p>Against an overlay rule: a rewording of that rule, for your yes. Matching a waiting candidate: it joins it. Matching a declined signal: declined. Otherwise: a new candidate rule. A one-off is never asked about.</p></div>
+      <div class="card"><h3>Repeats are routed</h3><p>Against an overlay rule: a rewording or retirement of that rule. Matching a waiting candidate: it joins it. Matching a declined signal: declined. Otherwise: a candidate listing, in order, more effort for such stories, retiring or narrowing a rule that allowed it, and a new rule, the first that fits recommended. A one-off is never asked about.</p></div>
       <div class="card"><h3>Overlays win</h3><p>An overlay rule wins over the plugin's own text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it. Each repository keeps its own; nothing is shared between them.</p></div>
       <div class="card"><h3><code>library learn</code></h3><p>Converts a repository's existing lessons, amendments, retro observations and recurring signals into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Run it once per repository; until then those lessons are not read.</p></div>
     </div>

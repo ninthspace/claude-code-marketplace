@@ -7,7 +7,7 @@ effort: medium
 
 # Library
 
-Before writing anything, read `shared/artifacts.md` at the plugin root, two levels above this skill's directory. It defines the library document front-matter, the scope mapping, the amendment block, the signal forms and marks, and the overlay. The forms **Learn** reads as input are in **Learn**.
+Before writing anything, read `shared/planning-formats.md` and `shared/artifacts.md` at the plugin root, two levels above this skill's directory. `planning-formats.md` defines the library document front-matter, the scope mapping and the amendment block; `artifacts.md` defines the signal forms and marks, and the overlay. The forms **Learn** reads as input are in **Learn**.
 
 ## Scope and finish line
 
@@ -35,7 +35,7 @@ Read `$ARGUMENTS`:
 **The items it reads.**
 
 - **A lesson entry**: a `##` entry of a file whose name ends in `lessons-learned.md`, from its heading to the next `##`: `## {Lesson title}`, then optional `**Promoted**: {YYYY-MM-DD}`, `**Class**: {slug}`, `**Source**: {…}` and `**Scope**: {…}` lines, then the rule text. An `## Amendment` block in such a file is an entry too.
-- **An amendment**: an `## Amendment` block, in the contract's form, in any other `docs/library/` document.
+- **An amendment**: an `## Amendment — {YYYY-MM-DD}` block, in the contract's form, in any other `docs/library/` document.
 - **A retro observation**: a bullet under `## Observations` in a `docs/retros/` file, usually in a `### {Category}` group (Smooth Deliveries, Scope Surprises, Criteria Gaps, Complexity Underestimates, Codebase Discoveries, Testing Gaps or Patterns Worth Reusing): `- {observation}: {what it means for the next piece of work}`. A category written inline in the bullet is its category, a retro with no groups is read bullet by bullet, and an observation runs from its bullet to the next bullet or heading. It is retired when a `**Retired` marker sits anywhere in it, whatever date or time and reason follow (`**Retired {YYYY-MM-DD}**: {reason}` is the usual form), and a retired observation is not collected. A `**Recurrence**: {reference}` in it names a lesson that already describes it.
 - **A recurring signal**: a `**Signal**:` field line at the start of a line in `docs/epics/`, `docs/archive/epics/` or `docs/quick/` (not a template quoted in prose or code) with a ` — recurs:` suffix and no ` — promoted` or ` — declined` mark, one marked ` — raised` included.
 

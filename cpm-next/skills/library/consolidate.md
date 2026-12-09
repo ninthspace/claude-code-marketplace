@@ -1,6 +1,6 @@
 # Library: back-fill and consolidate
 
-Read this file when the argument is `consolidate`, alone or with a path, and read it again whenever it is not in context. The contract (`shared/artifacts.md`, two levels above this file's directory) defines the library document front-matter and the amendment block; `SKILL.md` beside this file says how an import writes front-matter.
+Read this file when the argument is `consolidate`, alone or with a path, and read it again whenever it is not in context. The contract's `shared/planning-formats.md` (two levels above this file's directory) defines the library document front-matter and the amendment block; `SKILL.md` beside this file says how an import writes front-matter.
 
 ## Back-fill
 

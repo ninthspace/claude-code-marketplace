@@ -7,7 +7,7 @@ effort: medium
 
 # Review
 
-Find what would make these epics fail when `do` runs them, while it is still cheap to fix. Formats, the review record and the amendment rules are in `shared/artifacts.md`, two levels above this skill's directory.
+Find what would make these epics fail when `do` runs them, while it is still cheap to fix. The review record and the spec's `## Challenge` section are in `shared/planning-formats.md`, and the other formats and the amendment rules in `shared/artifacts.md`, both two levels above this skill's directory.
 
 ## Scope and finish line
 
