@@ -25,7 +25,7 @@ The page is served at `http://127.0.0.1:4777`, on this Mac only.
 |---|---|
 | `/session-dashboard install` | Records node's path, writes `launch.sh` and `resolve.ts` to `~/Library/Application Support/session-dashboard/`, and writes and loads the LaunchAgent `~/Library/LaunchAgents/local.session-dashboard.plist`, which starts the server at login and restarts it when it exits. |
 | `/session-dashboard install --from <checkout>` | The same, but runs the server from that checkout's `session-dashboard/` instead of the plugin cache. A plain `install` goes back to the cache. |
-| `/session-dashboard status` | Whether the server runs, its port and URL, the recorded node path and whether it still exists, and whether claude-monitor and stagekeeper are present. |
+| `/session-dashboard status` | Whether the server runs, the install directory its process runs (or, when stopped, the one it would start from), its port and URL, the recorded node path and whether it still exists, and whether claude-monitor and stagekeeper are present. |
 | `/session-dashboard open` | Opens the page in the default browser. |
 | `/session-dashboard uninstall` | Unloads and removes the LaunchAgent. |
 

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { logDir, plistPath, supportDir } from './install.ts'
-import { install, open, plist, uninstall } from './setup.ts'
+import { install, open, plist, status, uninstall } from './setup.ts'
 import type { Run, SetupOptions } from './setup.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '')
@@ -179,3 +179,44 @@ test('a refused plain install after install --from leaves from, node-path, launc
   assert.deepEqual(calls, [])
 })
 
+/** A runner whose `launchctl print` shows the job running as pid 4242, and whose `ps` gives `args` for it. */
+function runningJob(args: string): Run {
+  return async (command, argv) =>
+    command === '/bin/launchctl' && argv[0] === 'print'
+      ? { code: 0, stdout: 'gui/501/local.session-dashboard = {\n\tstate = running\n\tpid = 4242\n}\n', stderr: '' }
+      : command === '/bin/ps' && argv.join(' ') === '-o args= -p 4242'
+        ? { code: 0, stdout: `${args}\n`, stderr: '' }
+        : { code: 0, stdout: '', stderr: '' }
+}
+
+/** Records `node` as install's node-path, as status reads it. */
+async function recordNode(opts: SetupOptions, node: string): Promise<void> {
+  await mkdir(supportDir(opts.home), { recursive: true })
+  await writeFile(join(supportDir(opts.home), 'node-path'), `${node}\n`)
+}
+
+const NODE = '/Users/user/Library/Application Support/Herd/node/bin/node'
+
+test('while running, status names the install the server process runs, not the one the entry now names', async t => {
+  const old = '/Users/user/.claude/plugins/cache/ninthspace-marketplace/session-dashboard/0.0.9'
+  const opts = await options(t, runningJob(`${NODE} ${old}/server/main.ts`))
+  await recordNode(opts, NODE)
+  assert.equal((await status(opts))[1], `install: ${old}`)
+})
+
+test('while running from a --from checkout, status names the checkout the process runs', async t => {
+  const opts = await options(t, runningJob(`${NODE} ${ROOT}/server/main.ts`))
+  await recordNode(opts, NODE)
+  assert.equal((await status(opts))[1], `install: ${ROOT}`)
+})
+
+test('control: while not running, status names the install launch.sh would start next', async t => {
+  const opts = await options(t, fakeRun({ print: [113] }).run)
+  const next = join(opts.home, '.claude', 'plugins', 'cache', 'ninthspace-marketplace', 'session-dashboard', '0.1.0')
+  assert.equal((await status(opts))[1], `install: ${next} (next start)`)
+})
+
+test('control: while not running, with no plugin entry and no `from`, status says no install was found', async t => {
+  const opts = await options(t, fakeRun({ print: [113] }).run, false)
+  assert.equal((await status(opts))[1], 'install: none found')
+})

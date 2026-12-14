@@ -9,7 +9,7 @@ import { chmod, copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LABEL, PORT, checkNode, formatStatus, logDir, plistPath, readEntry, statusReport, supportDir } from './install.ts'
+import { LABEL, PORT, checkNode, formatStatus, logDir, plistPath, readEntry, resolveInstall, statusReport, supportDir } from './install.ts'
 import type { StatusProbe } from './install.ts'
 
 export type Run = (command: string, args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>
@@ -182,8 +182,29 @@ export function launchdProbe(run: Run, uid: number): StatusProbe {
   }
 }
 
+/**
+ * The status lines, with the install directory after the first: while the server runs, the one its
+ * process runs (launch.sh execs `{node} {install}/server/main.ts`, so its arguments name it); while it
+ * does not, the one launch.sh would start next, from `resolve.ts`'s rule.
+ */
 export async function status(opts: SetupOptions): Promise<string[]> {
-  return formatStatus(await statusReport(opts.home, launchdProbe(opts.run, opts.uid)))
+  const report = await statusReport(opts.home, launchdProbe(opts.run, opts.uid))
+  const lines = formatStatus(report)
+  lines.splice(1, 0, await installLine(opts, report.running ? report.pid : undefined, report.node.path))
+
+  return lines
+}
+
+async function installLine(opts: SetupOptions, pid: number | undefined, node: string | undefined): Promise<string> {
+  if (pid !== undefined) {
+    const args = (await opts.run('/bin/ps', ['-o', 'args=', '-p', String(pid)])).stdout.trim()
+    const script = node !== undefined && args.startsWith(`${node} `) ? args.slice(node.length + 1) : undefined
+    const main = `${sep}server${sep}main.ts`
+    return script !== undefined && script.endsWith(main) ? `install: ${script.slice(0, -main.length)}` : `install: unknown (pid ${pid} runs ${args || 'nothing'})`
+  }
+  const next = resolveInstall(opts.home)
+
+  return next === undefined ? 'install: none found' : `install: ${next} (next start)`
 }
 
 export async function open(opts: SetupOptions): Promise<string[]> {
