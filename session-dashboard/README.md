@@ -30,6 +30,8 @@ Each repository is a card, with one row per live session. A row's dot and chip s
 
 A busy session has a green dot, and any other a grey one. The card header and the page header count the `waiting` sessions and the `your turn` sessions whose chip shows. A session idle for more than 30 minutes is folded into the card's quiet line.
 
+Clicking a session's title opens its details (**All details** opens every row): the command it was started with, the epic it is building, and its folder when that differs from the repository the card names, as for a session in a worktree or a subdirectory. While any session in a checkout is open, the card shows that checkout's cpm-next section once, at its foot, under the checkout's branch: the stories that need you, are blocked or are being built, with the decisions waiting on you. Two sessions in one checkout share one section.
+
 The page header shows no stage: the stage pill and its reading of the stage tool were removed in 0.1.3.
 
 ## Commands
