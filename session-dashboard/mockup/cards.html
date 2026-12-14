@@ -55,9 +55,6 @@
   header { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; min-height: 28px; }
   h1 { font-size: 17px; line-height: 24px; margin: 0; font-weight: 600; }
   .summary { color: var(--muted); font-size: 13px; }
-  .stage { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; padding: 2px 9px;
-    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
-  .stage i { width: 8px; height: 8px; border-radius: 50%; }
   .tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
   .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
   .switch input { margin: 0; }
@@ -169,7 +166,6 @@
       <option value="dark">Dark</option>
     </select>
   </label>
-  <label><input type="checkbox" id="m-stage" checked> Stagekeeper stage</label>
   <label><input type="checkbox" id="m-fail"> Focus fails</label>
   <button id="m-tick" type="button">+10 min</button>
   <span class="note">Fixture data · click a title to show or hide its details · the terminal icon raises its tab</span>
@@ -183,7 +179,6 @@ const now = Date.now()
 const min = 60_000
 const fixture = {
   monitor: 'running',
-  stage: { label: 'Work', colour: '#4c6ef5' },
   groups: [
     {
       repo: '/Users/user/Work/git/repo-a',
@@ -369,10 +364,9 @@ function render() {
   const app = document.getElementById('app')
   const rows = snap.groups.flatMap(g => g.rows)
   const waiting = rows.filter(r => r.state === 'waiting').length
-  const stage = snap.stage ? `<span class="stage"><i style="background:${esc(snap.stage.colour)}"></i>${esc(snap.stage.label)}</span>` : ''
   const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
   const running = snap.monitor === 'running'
-  const header = `<header><h1>Sessions</h1>${running ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}${stage}
+  const header = `<header><h1>Sessions</h1>${running ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}
     <span class="tools">${running && rows.length ? `<label class="switch"><input type="checkbox" id="all-details" ${allDetails ? 'checked' : ''}> All details</label>` : ''}${conn}</span></header>`
 
   if (!running) {
@@ -428,11 +422,9 @@ function applyState() {
   snap = state === 'stale' ? { monitor: 'not-running', groups: [] }
     : state === 'empty' ? { monitor: 'running', groups: [] }
     : { ...fixture }
-  if (document.getElementById('m-stage').checked && fixture.stage) snap.stage = fixture.stage
-  else delete snap.stage
   render()
 }
-for (const id of ['m-state', 'm-stage']) document.getElementById(id).addEventListener('change', applyState)
+for (const id of ['m-state']) document.getElementById(id).addEventListener('change', applyState)
 document.getElementById('m-theme').addEventListener('change', e => {
   if (e.target.value) document.documentElement.dataset.theme = e.target.value
   else delete document.documentElement.dataset.theme

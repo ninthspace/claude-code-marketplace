@@ -1,0 +1,7 @@
+#!/bin/sh
+# Prints a stage list with "do" current and its agent running, as the tool's `list --json` does.
+if [ "$1" = list ]; then
+  printf '%s\n' '{"agentRunning":true,"stages":[{"number":1,"label":"plan","colour":"#1F6FC8","current":false},{"number":2,"label":"do","colour":"#00D200","current":true}]}'
+else
+  echo do
+fi

@@ -51,9 +51,6 @@
   header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   h1 { font-size: 17px; margin: 0; font-weight: 600; }
   .summary { color: var(--muted); font-size: 13px; }
-  .stage { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 8px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--panel); }
-  .stage i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   .conn { margin-left: auto; font-size: 12px; color: var(--muted); }
   .conn.down { color: var(--blocked); font-weight: 600; }
 
@@ -133,7 +130,6 @@
       <option value="dark">Dark</option>
     </select>
   </label>
-  <label><input type="checkbox" id="m-stage" checked> Stagekeeper stage</label>
   <label><input type="checkbox" id="m-fail"> Focus fails</label>
   <button id="m-tick" type="button">+10 min</button>
   <span class="note">Fixture data · click a row to focus it</span>
@@ -147,7 +143,6 @@ const now = Date.now()
 const min = 60_000
 const fixture = {
   monitor: 'running',
-  stage: { label: 'Work', colour: '#4c6ef5' },
   groups: [
     {
       repo: '/Users/user/Work/git/repo-a',
@@ -263,9 +258,8 @@ function render() {
   const app = document.getElementById('app')
   const rows = snap.groups.flatMap(g => g.rows)
   const waiting = rows.filter(r => r.state === 'waiting').length
-  const stage = snap.stage ? `<span class="stage"><i style="background:${esc(snap.stage.colour)}"></i>${esc(snap.stage.label)}</span>` : ''
   const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
-  const header = `<header><h1>Sessions</h1>${snap.monitor === 'running' ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}${stage}${conn}</header>`
+  const header = `<header><h1>Sessions</h1>${snap.monitor === 'running' ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}${conn}</header>`
 
   if (snap.monitor !== 'running') {
     app.innerHTML = header + `<div class="banner"><h2>claude-monitor is not running</h2>
@@ -309,16 +303,13 @@ document.getElementById('app').addEventListener('keydown', e => {
 // ----- Mockup controls -----
 function applyState() {
   const state = document.getElementById('m-state').value
-  const withStage = document.getElementById('m-stage').checked
   connected = state !== 'disconnected'
   snap = state === 'stale' ? { monitor: 'not-running', groups: [] }
     : state === 'empty' ? { monitor: 'running', groups: [] }
     : { ...fixture }
-  if (withStage && fixture.stage) snap.stage = fixture.stage
-  else delete snap.stage
   render()
 }
-for (const id of ['m-state', 'm-stage']) document.getElementById(id).addEventListener('change', applyState)
+for (const id of ['m-state']) document.getElementById(id).addEventListener('change', applyState)
 document.getElementById('m-theme').addEventListener('change', e => {
   if (e.target.value) document.documentElement.dataset.theme = e.target.value
   else delete document.documentElement.dataset.theme

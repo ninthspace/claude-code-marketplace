@@ -5,8 +5,6 @@ import { readCpm, epicsFolder, pruneCache } from './cpm.ts'
 import type { CpmSection } from './cpm.ts'
 import { readActivity, findTranscript, pruneActivityCache } from './activity.ts'
 import type { Activity, ChunkReader } from './activity.ts'
-import { readStage } from './stage.ts'
-import type { Stage } from './stage.ts'
 
 /** Runs a command with arguments and no shell, resolving with its standard output. */
 export type Runner = (command: string, args: string[], opts: { cwd: string }) => Promise<{ stdout: string }>
@@ -44,8 +42,7 @@ export type Row = {
 /** A repository's sessions, and one cpm section for each worktree they run in that has cpm-next docs. */
 export type Group = { repo: string; rows: Row[]; cpm: CpmSection[] }
 
-/** `stage` is present only while stagekeeper is installed and reports a current stage. */
-export type Snapshot = { monitor: 'running' | 'not-running' | 'unreadable'; groups: Group[]; stage?: Stage }
+export type Snapshot = { monitor: 'running' | 'not-running' | 'unreadable'; groups: Group[] }
 
 /** The default runner: `execFile`, which starts the command directly with no shell. */
 export const execRunner: Runner = (command, args, opts) =>
@@ -86,7 +83,6 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
 
   const sessions = (data.sessions as MonitorSession[]).filter(s => s !== null && typeof s === 'object' && Number.isInteger(s.pid) && typeof s.cwd === 'string')
   const transcripts = new Set<string>()
-  const stage = readStage(opts.home, run)
   const located = await Promise.all(sessions.map(async s => ({
     session: s,
     place: await locate(s.cwd, run),
@@ -127,8 +123,6 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
   })))).sort(compareGroups)
   pruneCache(folders)
   const result: Snapshot = { monitor: 'running', groups }
-  const current = await stage
-  if (current !== undefined) result.stage = current
 
   lastGood.set(opts.home, result)
 

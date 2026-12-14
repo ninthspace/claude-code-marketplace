@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { appendFile, copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -41,9 +41,22 @@ test('running: installed, loaded and running, with its pid, port, URL, node pres
   const report = await statusReport(home, probe({ loaded: true, running: true, pid: 4242 }))
   assert.deepEqual(report, {
     installed: true, loaded: true, running: true, pid: 4242, port: 4777, url: 'http://127.0.0.1:4777',
-    node: { path: process.execPath, exists: true }, monitor: true, stagekeeper: false,
+    node: { path: process.execPath, exists: true }, monitor: true,
   })
   assert.equal(formatStatus(report)[0], 'running (pid 4242)')
+})
+
+test('status prints the state, port, node and claude-monitor lines and no other, with a stage tool in ~/.local/bin', async t => {
+  const home = await makeHome(t)
+  await installed(home, process.execPath)
+  await cp(fixture('66-03-epic-your-turn-on-the-dashboard-1/home'), home, { recursive: true })
+  const report = await statusReport(home, probe({ loaded: true, running: true, pid: 4242 }))
+  assert.deepEqual(formatStatus(report), [
+    'running (pid 4242)',
+    'port 4777: http://127.0.0.1:4777',
+    `node: ${process.execPath}`,
+    'claude-monitor: running',
+  ])
 })
 
 test('not installed: no plist, not loaded, no node recorded, claude-monitor not running', async t => {
@@ -70,15 +83,6 @@ test('claude-monitor is not running when its appPid is dead', async t => {
   await installed(home, process.execPath)
   const report = await statusReport(home, probe({ loaded: true, running: true }, []))
   assert.equal(report.monitor, false)
-})
-
-test('stagekeeper is present when ~/.local/bin/stagekeeper exists', async t => {
-  const home = await makeHome(t)
-  await installed(home, process.execPath)
-  await mkdir(join(home, '.local', 'bin'), { recursive: true })
-  await writeFile(join(home, '.local', 'bin', 'stagekeeper'), '')
-  const report = await statusReport(home, probe({ loaded: true, running: true }))
-  assert.equal(report.stagekeeper, true)
 })
 
 test('a `from` record is reported', async t => {

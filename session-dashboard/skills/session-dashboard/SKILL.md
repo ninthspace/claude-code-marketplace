@@ -23,7 +23,7 @@ Quote every path: `~/Library/Application Support` holds a space.
 
 - **install** checks that `node` is version 24 or later and records its absolute path, since launchd's `PATH` does not hold a Herd- or nvm-managed node. It writes `node-path`, `launch.sh` and `resolve.ts` to `~/Library/Application Support/session-dashboard/`, writes the LaunchAgent `~/Library/LaunchAgents/local.session-dashboard.plist` (run at load, kept alive, restarted at most once a minute, logs in `~/Library/Logs/session-dashboard/`), and loads it with `launchctl bootstrap`, replacing a job already loaded. `--from` records the checkout in `from`, and the server runs from there instead of the plugin cache; a plain `install` removes the record.
 - **uninstall** unloads the job with `launchctl bootout` and removes the plist.
-- **status** reports whether the server runs, the install directory its process runs (or, when stopped, the one it would start from), its port and URL, the recorded node path and whether it still exists, whether claude-monitor runs and stagekeeper is installed, and `port 4777 in use` when the server could not bind.
+- **status** reports whether the server runs, the install directory its process runs (or, when stopped, the one it would start from), its port and URL, the recorded node path and whether it still exists, whether claude-monitor runs, and `port 4777 in use` when the server could not bind.
 - **open** opens the page in the default browser.
 
 ## When it fails

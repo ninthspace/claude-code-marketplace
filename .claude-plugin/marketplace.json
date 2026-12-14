@@ -43,7 +43,7 @@
       "name": "cpm-next",
       "source": "./cpm-next",
       "description": "Six skills for planning and building with Claude Code: party (discussion with specialist personas), plan (brief, spec and epics from whatever already exists), review (independent challenge of the epics), do (build, verify and audit each story to a stated finish line), library (reference documents, and converting what a repository has learned into its own overlay rules), status (where things stand and what to run next), and a commit guard that refuses a git commit while a red pass is open.",
-      "version": "0.27.0",
+      "version": "0.28.0",
       "keywords": [
         "planning",
         "party-mode",
@@ -136,7 +136,7 @@
       "name": "session-dashboard",
       "source": "./session-dashboard",
       "description": "A local web page, served at login, that lists every live Claude Code session grouped by repository with what each is doing, updated in real time; clicking a session's terminal icon raises its tab through claude-monitor.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "keywords": [
         "sessions",
         "dashboard",

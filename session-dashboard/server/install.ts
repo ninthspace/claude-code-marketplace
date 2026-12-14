@@ -137,7 +137,6 @@ export type StatusReport = {
   node: { path?: string; exists: boolean }
   from?: string
   monitor: boolean
-  stagekeeper: boolean
   /** The latest log line when it says the port was taken, while the server is not running. */
   bindError?: string
 }
@@ -187,7 +186,6 @@ export async function statusReport(home: string, probe: StatusProbe): Promise<St
     url: `http://127.0.0.1:${PORT}`,
     node: nodePath === undefined ? { exists: false } : { path: nodePath, exists: existsSync(nodePath) },
     monitor: monitorRunning(home, probe),
-    stagekeeper: existsSync(join(home, '.local', 'bin', 'stagekeeper')),
   }
   if (job.loaded && job.pid !== undefined) report.pid = job.pid
   const from = readTrimmed(join(support, 'from'))
@@ -220,7 +218,6 @@ export function formatStatus(report: StatusReport): string[] {
     `port ${report.port}: ${report.url}`,
     report.node.path === undefined ? 'node: none recorded' : `node: ${report.node.path}${report.node.exists ? '' : ' (missing: run install again)'}`,
     `claude-monitor: ${report.monitor ? 'running' : 'not running'}`,
-    `stagekeeper: ${report.stagekeeper ? 'present' : 'not installed'}`,
   ]
   if (report.from !== undefined) lines.push(`from: ${report.from}`)
   if (report.bindError !== undefined) lines.push(report.bindError)

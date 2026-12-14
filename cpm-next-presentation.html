@@ -222,7 +222,7 @@
     <div class="label">Introduction</div>
     <h1>cpm-next</h1>
     <p class="lead">A planning and building method for Claude Code. It turns an idea into working, tested code through a short chain of documents kept in the repository.</p>
-    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.27.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small" style="margin-top:28px">Describes cpm-next 0.28.0, with the mods cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. On a touch screen, swipe or use the buttons below.</p>
   </div>
 </section>
@@ -533,7 +533,7 @@
     app/Exports/LoanExport.php:27)</span></pre>
       <div>
         <ul class="plain">
-          <li>Once the tests pass, do takes all of a story's reds in one pass: undo the lines a test covers, or mutate one, and run that test.</li>
+          <li>Once the tests pass, do takes all of a story's reds in one pass: undo the lines a test covers, or mutate one, and run that test. A test that reads state shared within one process (the import cache, globals, environment variables, files) takes its red both alone and in the story's targeted run; if it fails alone but passes in that run, it cannot fail, and the pass is abandoned.</li>
           <li>The failure must come from the cited assertion. A missing class or route is an error, not a red.</li>
           <li>A criterion takes one red, plus one for its control when it names one, marked <code>[control]</code>; alternatives joined with "or" take none of their own. A red breaks the real code, not a test double in its place unless the criterion names it; a test that cannot be made to fail there is fixed before the pass starts again.</li>
           <li>Files are copied to <code>.git/cpm-next/scratch/</code> first and copied back, never reset with git. A manifest checked before and after shows every file came back, so nothing is re-run.</li>
@@ -559,7 +559,7 @@
           <li>The diff for defects, including security problems and data loss</li>
           <li>Scope: changes nobody asked for, and anything missing</li>
           <li>Departures from the project's conventions</li>
-          <li>Tests that could not fail, a missing or wrong red, or tests weakened or skipped</li>
+          <li>Tests that could not fail, a missing or wrong red, tests weakened or skipped, or tests that pass only because an earlier test left state behind</li>
           <li>Claims about an outside runtime left unprobed, or a criterion its probe contradicted</li>
           <li>Independent tests unchanged since the <code>test-writer</code> wrote them, checked by their blobs</li>
         </ul>

@@ -6,7 +6,6 @@ import type { Runner, Snapshot } from './snapshot.ts'
 import type { ChunkReader } from './activity.ts'
 import { findTranscript } from './activity.ts'
 import { epicsFolder } from './cpm.ts'
-import { readStage } from './stage.ts'
 
 /** The timers the hub uses; a test passes a fake one to run time forward by hand. */
 export type Clock = {
@@ -66,9 +65,8 @@ const EPIC_DOC = /\.md$/
  * watch does not follow), filters their events by name, and every `backstopMs` compares the
  * modification times and sizes of the files that matter, so a change a watch missed is still sent.
  * The watched set is worked out again from each snapshot, so a session in a new repository brings
- * that repository's epic docs, build-order files and transcript into it. Stagekeeper writes no file
- * the hub watches, so each backstop check also reads the current stage and takes a snapshot when it
- * differs from the last one sent.
+ * that repository's epic docs, build-order files and transcript into it. A backstop check runs no
+ * external command: it compares the signature only.
  */
 export function createHub(opts: HubOptions): Hub {
   const clock = opts.clock ?? realClock
@@ -80,7 +78,6 @@ export function createHub(opts: HubOptions): Hub {
   let watched = new Map<string, Watched>([[monitorDir, { names: new Set(['sessions.json']) }]])
   let last: string | undefined
   let signature: string | undefined
-  let stageSent: string | undefined
   let pending: unknown
   let running: Promise<void> | undefined
   let again = false
@@ -99,7 +96,6 @@ export function createHub(opts: HubOptions): Hub {
     const snap = await snapshot({ home: opts.home, run: opts.run, read: opts.read })
     if (closed) return
     const json = JSON.stringify(snap)
-    stageSent = JSON.stringify(snap.stage ?? null)
     if (json !== last) {
       last = json
       for (const stream of streams) send(stream, json)
@@ -162,15 +158,15 @@ export function createHub(opts: HubOptions): Hub {
     }
   }
 
-  // A check still waiting (on a stagekeeper that does not answer) skips the next, so checks never pile up.
+  // A check still waiting skips the next, so checks never pile up.
   let checking = false
   const backstop = clock.setInterval(() => {
     checks++
     if (checking) return
     checking = true
-    Promise.all([signatureOf(watched), readStage(opts.home, opts.run)])
-      .then(([now, stage]) => {
-        if (!closed && (now !== signature || JSON.stringify(stage ?? null) !== stageSent)) refresh().catch(() => {})
+    signatureOf(watched)
+      .then(now => {
+        if (!closed && now !== signature) refresh().catch(() => {})
       })
       .catch(() => {})
       .finally(() => {
