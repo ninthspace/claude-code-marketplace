@@ -136,7 +136,7 @@
       "name": "session-dashboard",
       "source": "./session-dashboard",
       "description": "A local web page, served at login, that lists every live Claude Code session grouped by repository with what each is doing, updated in real time; clicking a session's terminal icon raises its tab through claude-monitor.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "keywords": [
         "sessions",
         "dashboard",
