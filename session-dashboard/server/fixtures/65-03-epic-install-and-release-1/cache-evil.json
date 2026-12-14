@@ -1,0 +1,11 @@
+{
+  "session-dashboard@ninthspace-marketplace": [
+    {
+      "scope": "user",
+      "installPath": "/Users/user/.claude/plugins/cache-evil/ninthspace-marketplace/session-dashboard/0.1.0",
+      "version": "0.1.0",
+      "installedAt": "2026-12-14T12:00:00.000Z",
+      "lastUpdated": "2026-12-14T12:00:00.000Z"
+    }
+  ]
+}

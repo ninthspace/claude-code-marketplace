@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessions</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f1;
+    --panel: #ffffff;
+    --ink: #1d1d1b;
+    --muted: #66665f;
+    --faint: #9a9a94;
+    --line: #e4e3de;
+    --hover: #f0efea;
+    --waiting: #d9480f;
+    --waiting-bg: #fff3eb;
+    --busy: #2b8a3e;
+    --idle: #a5a5a0;
+    --blocked: #c92a2a;
+    --accent: #1c64c8;
+    --error-bg: #fff0f0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --line-h: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #77766f;
+      --line: #33332f; --hover: #292927; --waiting: #ff8a4c; --waiting-bg: #35231a;
+      --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #77766f;
+    --line: #33332f; --hover: #292927; --waiting: #ff8a4c; --waiting-bg: #35231a;
+    --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/var(--line-h) var(--sans); }
+  button { font: inherit; color: inherit; }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
+
+  /* Page header: one line of items centred on a shared axis. */
+  header { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; min-height: 28px; }
+  h1 { font-size: 17px; line-height: 24px; margin: 0; font-weight: 600; }
+  .summary { color: var(--muted); font-size: 13px; }
+  .stage { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; padding: 2px 9px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+  .stage i { width: 8px; height: 8px; border-radius: 50%; }
+  .tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .switch input { margin: 0; }
+  .conn { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .conn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--busy); }
+  .conn.down { color: var(--blocked); font-weight: 600; }
+  .conn.down::before { background: var(--blocked); }
+
+  .banner { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 20px; text-align: center; max-width: 560px; margin: 40px auto; }
+  .banner h2 { font-size: 15px; margin: 0 0 6px; }
+  .banner p { margin: 0; color: var(--muted); }
+  a { color: var(--accent); }
+
+  /* Cards wrap: as many 360 px-or-wider columns as fit. */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 14px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+  .card.has-waiting { border-color: var(--waiting); }
+  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px;
+    padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .card-head h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .card-head .path { grid-column: 1; font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-head .count { grid-row: 1; grid-column: 2; align-self: start; font-size: 12px; line-height: 20px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .card-head .path { grid-column: 1 / 3; }
+  .card-head .count .w { color: var(--waiting); font-weight: 600; }
+
+  /* A row: dot, title, time, terminal button, details toggle, all on the title line's 20 px axis. */
+  .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 24px; column-gap: 8px; align-items: start;
+    padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--line); }
+  .row.waiting { background: var(--waiting-bg); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--idle); }
+  .dot.waiting { background: var(--waiting); box-shadow: 0 0 0 3px color-mix(in srgb, var(--waiting) 25%, transparent); }
+  .dot.busy { background: var(--busy); }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; min-height: var(--line-h);
+    padding: 0; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+  .title:hover .name { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  .title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .title .name { font-weight: 600; overflow-wrap: anywhere; }
+  .doing { grid-column: 2 / -1; min-width: 0; margin-top: 1px; font-size: 12.5px; line-height: 18px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.open .doing { white-space: normal; overflow-wrap: anywhere; }
+  .chips { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { display: inline-block; padding: 0 5px; font-family: var(--mono); font-size: 11px;
+    line-height: 16px; font-weight: 400; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; }
+  .chip.wait { font-family: var(--sans); font-weight: 600; color: var(--waiting); border-color: color-mix(in srgb, var(--waiting) 40%, transparent); }
+  .ago { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .icon { width: 24px; height: 24px; margin-top: -2px; display: grid; place-items: center; padding: 0; border: 1px solid transparent;
+    border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+  .icon:hover { background: var(--hover); border-color: var(--line); color: var(--ink); }
+  .icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .icon svg { width: 15px; height: 15px; }
+
+  /* Details: label and value columns, starting under the title. */
+  .detail { grid-column: 2 / -1; display: none; grid-template-columns: 60px minmax(0, 1fr); gap: 2px 8px; margin: 6px 0 0;
+    font-size: 12.5px; line-height: 18px; }
+  .row.open .detail { display: grid; }
+  .detail dt { color: var(--faint); font-size: 11.5px; }
+  .detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .detail code, .mono { font-family: var(--mono); font-size: 11.5px; }
+  .error { grid-column: 2 / -1; margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--blocked); background: var(--error-bg);
+    border-radius: 6px; padding: 4px 8px; }
+
+  .quiet { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line);
+    background: none; font-size: 12px; color: var(--muted); cursor: pointer; text-align: left; }
+  .quiet:hover { background: var(--hover); }
+  .quiet svg { width: 12px; height: 12px; transition: transform .15s; }
+  .quiet.open svg { transform: rotate(90deg); }
+
+  /* cpm-next: kind, reference and title in fixed columns so titles line up. */
+  .cpm { grid-column: 2 / -1; display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 18px; }
+  .row.open .cpm { display: block; }
+  .chip.need { font-family: var(--sans); font-weight: 600; color: var(--waiting); border-color: color-mix(in srgb, var(--waiting) 40%, transparent); }
+  .chip.block { font-family: var(--sans); font-weight: 600; color: var(--blocked); border-color: color-mix(in srgb, var(--blocked) 40%, transparent); }
+  .cpm h3 { margin: 0 0 4px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; color: var(--faint); text-transform: uppercase; }
+  .cpm h3 .mono { text-transform: none; letter-spacing: 0; }
+  .items { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; }
+  .items li { display: contents; }
+  .items li.group { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 10.5px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .items .group:first-child { margin-top: 0; }
+  .group.needs { color: var(--waiting); }
+  .group.blocked { color: var(--blocked); }
+  .group.building { color: var(--busy); }
+  .ref { color: var(--muted); }
+  .body { min-width: 0; overflow-wrap: anywhere; }
+  .note { display: block; color: var(--muted); }
+  .note b, .body > b.label { font-size: 11px; font-weight: 600; color: var(--ink); }
+
+  @media (max-width: 520px) {
+    main { padding: 12px 16px; }
+    .tools { margin-left: 0; width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ----- Rendering from a snapshot -----
+const min = 60_000
+const QUIET_AFTER = 30 * min
+const ICON = {
+  terminal: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6l2 2-2 2M8.5 10.5h3"/></svg>',
+  chevron: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
+}
+let snap = { monitor: 'running', groups: [] }
+let loaded = false
+let connected = true
+let allDetails = false       // the header switch: every row's details shown
+const open = new Set()       // pids whose details are shown
+const quietShown = new Set() // repos whose quiet rows are shown
+const failures = new Map()   // pid → focus error message
+
+const clock = () => Date.now()
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const base = path => path.split('/').filter(Boolean).pop() ?? path
+
+function ago(ms) {
+  if (ms === undefined) return ''
+  const s = Math.max(0, Math.round((clock() - ms) / 1000))
+  if (s < 60) return 'now'
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60)
+  return h < 24 ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.floor(h / 24)} d`
+}
+
+const isQuiet = row => row.state !== 'waiting' && row.lastActive !== undefined && clock() - row.lastActive > QUIET_AFTER
+
+function rowHtml(row, section) {
+  const isOpen = allDetails || open.has(row.pid)
+  const failure = failures.get(row.pid)
+  const fields = [
+    ['Command', row.activity.command && `<code>${esc(row.activity.command)}</code>`],
+    ['Epic', row.epic && `<span class="mono">${esc(row.epic)}</span>`],
+    ['Folder', `<span class="mono">${esc(row.cwd)}</span>`],
+  ].filter(([, value]) => value)
+  const chips = [
+    row.branch && `<span class="chip">${esc(row.branch)}</span>`,
+    row.state === 'waiting' && `<span class="chip wait">waiting${row.waitingFor ? ` · ${esc(row.waitingFor)}` : ''}</span>`,
+    row.subagents && `<span class="chip">${row.subagents} subagent${row.subagents > 1 ? 's' : ''}</span>`,
+    count(section, 'waiting') && `<span class="chip need" title="Stories waiting on you">${count(section, 'waiting')} needs you</span>`,
+    count(section, 'blocked') && `<span class="chip block" title="Blocked stories">${count(section, 'blocked')} blocked</span>`,
+  ].filter(Boolean).join('')
+  return `<div class="row ${row.state === 'waiting' ? 'waiting' : ''} ${isOpen ? 'open' : ''}" data-pid="${row.pid}">
+    <span class="dot ${esc(row.state)}" role="img" aria-label="${esc(row.state)}"></span>
+    <button class="title" type="button" data-toggle="${row.pid}" aria-expanded="${isOpen}" title="${isOpen ? 'Hide' : 'Show'} details"><span class="name">${esc(row.title || base(row.cwd))}</span></button>
+    <span class="ago" data-at="${row.lastActive ?? ''}">${ago(row.lastActive)}</span>
+    <button class="icon focus" type="button" data-focus="${row.pid}" title="Raise this session's terminal tab" aria-label="Raise ${esc(row.title)} in its terminal">${ICON.terminal}</button>
+    ${row.activity.tool ? `<div class="doing" title="${esc(row.activity.tool)}">${esc(row.activity.tool)}</div>` : ''}
+    ${chips ? `<div class="chips">${chips}</div>` : ''}
+    <dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
+    ${section ? cpmHtml(section) : ''}
+    ${failure ? `<div class="error" role="alert">${esc(failure)}</div>` : ''}
+  </div>`
+}
+
+const DECISION = /^\[(\d+-\d+) S(\d+), ([^\]]+)\]\s*(.*)$/
+const refOf = story => `${/^\d+-\d+/.exec(story.epic)?.[0] ?? story.epic} S${story.story}`
+
+/**
+ * A section's stories and decisions in three groups, most urgent first. A decision is shown under
+ * the story its reference names; one that names no listed story is an item of its own in Needs you.
+ */
+function organise(section) {
+  const items = new Map()
+  for (const story of section.stories) items.set(refOf(story), { ref: refOf(story), title: story.title, kind: story.kind, notes: story.reason ? [{ text: story.reason }] : [] })
+  for (const decision of section.decisions) {
+    const m = DECISION.exec(decision)
+    const ref = m ? `${m[1]} S${m[2]}` : ''
+    const note = m ? { label: m[3], text: m[4] } : { text: decision }
+    const item = items.get(ref)
+    if (item) { item.notes.push(note); if (item.kind === 'in-progress') item.kind = 'waiting' }
+    else items.set(ref || decision, { ref, kind: 'waiting', notes: [note] })
+  }
+  const all = [...items.values()]
+  return { needs: all.filter(i => i.kind === 'waiting'), blocked: all.filter(i => i.kind === 'blocked'), building: all.filter(i => i.kind === 'in-progress') }
+}
+
+function count(section, kind) {
+  if (!section) return 0
+  return organise(section)[kind === 'waiting' ? 'needs' : 'blocked'].length
+}
+
+/** The cpm section of the checkout the session runs in, which the server names on the row. */
+function sectionOf(row, sections) {
+  return sections.find(c => c.checkout === row.checkout)
+}
+
+function cpmHtml(section) {
+  if (section.stories.length === 0 && section.decisions.length === 0) return ''
+  const label = `cpm-next${section.branch ? ` · <span class="mono">${esc(section.branch)}</span>` : ''}`
+  const { needs, blocked, building } = organise(section)
+  const item = i => `<li><span class="ref mono">${esc(i.ref)}</span><span class="body">${i.title ? esc(i.title) : ''}${i.notes.map((n, k) =>
+    !i.title && k === 0
+      ? `${n.label ? `<b class="label">${esc(n.label)}</b> · ` : ''}${esc(n.text)}`
+      : `<span class="note">${n.label ? `<b>${esc(n.label)}</b> · ` : ''}${esc(n.text)}</span>`).join('')}</span></li>`
+  const group = (name, css, list) => list.length ? `<li class="group ${css}">${name}</li>${list.map(item).join('')}` : ''
+  return `<div class="cpm"><h3>${label}</h3><ul class="items">${group('Needs you', 'needs', needs)}${group('Blocked', 'blocked', blocked)}${group('Building', 'building', building)}</ul></div>`
+}
+
+function cardHtml(group) {
+  const rows = [...group.rows].sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting'))
+  const quiet = rows.filter(isQuiet)
+  const showQuiet = quietShown.has(group.repo)
+  const active = rows.filter(r => !isQuiet(r))
+  const waiting = rows.filter(r => r.state === 'waiting').length
+  const quietButton = quiet.length
+    ? `<button class="quiet ${showQuiet ? 'open' : ''}" type="button" data-quiet="${esc(group.repo)}" aria-expanded="${showQuiet}">${ICON.chevron}${showQuiet ? `Hide ${quiet.length} quiet` : `${quiet.length} quiet`}</button>` : ''
+  return `<section class="card ${waiting ? 'has-waiting' : ''}">
+    <div class="card-head">
+      <h2>${esc(base(group.repo))}</h2>
+      <span class="count">${waiting ? `<span class="w">${waiting} waiting</span> · ` : ''}${rows.length} session${rows.length > 1 ? 's' : ''}</span>
+      <span class="path" title="${esc(group.repo)}">${esc(group.repo)}</span>
+    </div>
+    ${active.map(r => rowHtml(r, sectionOf(r, group.cpm))).join('')}
+    ${quietButton}
+    ${showQuiet ? quiet.map(r => rowHtml(r, sectionOf(r, group.cpm))).join('') : ''}
+  </section>`
+}
+
+/** The pids of the rows that are quiet now, as a key the tick compares with the last drawn one. */
+const quietKey = () => snap.groups.flatMap(g => g.rows).filter(isQuiet).map(r => r.pid).join(',')
+let quietDrawn = ''
+
+function render() {
+  const app = document.getElementById('app')
+  const rows = snap.groups.flatMap(g => g.rows)
+  quietDrawn = quietKey()
+  const waiting = rows.filter(r => r.state === 'waiting').length
+  const stage = snap.stage ? `<span class="stage"><i style="background:${esc(snap.stage.colour)}"></i>${esc(snap.stage.label)}</span>` : ''
+  const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
+  const running = snap.monitor === 'running'
+  const header = `<header><h1>Sessions</h1>${running ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}${stage}
+    <span class="tools">${running && rows.length ? `<label class="switch"><input type="checkbox" id="all-details" ${allDetails ? 'checked' : ''}> All details</label>` : ''}${conn}</span></header>`
+
+  if (!loaded) {
+    app.innerHTML = header.replace(/<span class="summary">.*?<\/span>/, '') + '<div class="banner"><h2>Connecting…</h2></div>'
+    return
+  }
+  if (!running) {
+    app.innerHTML = header + `<div class="banner"><h2>claude-monitor is not running</h2>
+      <p>Start it from the menu bar, or install it from <a href="https://github.com/ninthspace/claude-monitor">the claude-monitor repository</a>.</p></div>`
+    return
+  }
+  if (snap.groups.length === 0) {
+    app.innerHTML = header + '<div class="banner"><h2>No live sessions</h2><p>Sessions appear here as Claude Code starts them.</p></div>'
+    return
+  }
+  const groups = [...snap.groups].sort((a, b) => b.rows.some(r => r.state === 'waiting') - a.rows.some(r => r.state === 'waiting'))
+  app.innerHTML = header + `<div class="cards">${groups.map(cardHtml).join('')}</div>`
+}
+
+function tick() {
+  // A row that goes quiet while no snapshot arrives is collapsed here, since idle sessions send none.
+  if (quietKey() !== quietDrawn) return draw()
+  for (const el of document.querySelectorAll('.ago[data-at]')) if (el.dataset.at) el.textContent = ago(Number(el.dataset.at))
+}
+
+
+// ----- State kept across snapshots and reloads -----
+const STORE = 'session-dashboard:view'
+
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) ?? '{}')
+    for (const pid of saved.open ?? []) open.add(pid)
+    for (const repo of saved.quiet ?? []) quietShown.add(repo)
+    allDetails = saved.all === true
+  } catch {}
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ open: [...open], quiet: [...quietShown], all: allDetails }))
+  } catch {}
+}
+
+/** The control that has keyboard focus, as a key that finds it again after the page is redrawn. */
+function focusKey() {
+  const el = document.activeElement
+  if (!el || el === document.body) return undefined
+  for (const name of ['focus', 'toggle', 'quiet']) if (el.dataset?.[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`
+  return el.id ? `#${CSS.escape(el.id)}` : undefined
+}
+
+/** Redraws the page, keeping keyboard focus on the control it was on. */
+function draw() {
+  const key = focusKey()
+  render()
+  if (key) document.querySelector(key)?.focus({ preventScroll: true })
+  save()
+}
+
+// ----- The event stream: a snapshot on connecting and each time one changes -----
+function connect() {
+  const events = new EventSource('/events')
+  events.onmessage = event => {
+    snap = JSON.parse(event.data)
+    loaded = true
+    connected = true
+    const pids = new Set(snap.groups.flatMap(g => g.rows.map(r => r.pid)))
+    if (pids.size > 0) {
+      for (const pid of open) if (!pids.has(pid)) open.delete(pid)
+      for (const pid of failures.keys()) if (!pids.has(pid)) failures.delete(pid)
+    }
+    draw()
+  }
+  // The browser reconnects by itself; the page says so until the next snapshot arrives.
+  events.onerror = () => {
+    if (!connected) return
+    connected = false
+    draw()
+  }
+}
+
+// ----- Focus: asks the server to raise the session's terminal tab -----
+const FOCUS_ERRORS = {
+  404: 'This session has ended',
+  409: 'claude-monitor is not running',
+  502: 'claude-monitor did not answer',
+}
+
+async function focus(pid) {
+  failures.delete(pid)
+  let message
+  try {
+    const res = await fetch(`/focus/${pid}`, { method: 'POST' })
+    if (!res.ok) message = FOCUS_ERRORS[res.status] ?? `The server refused (${res.status})`
+  } catch {
+    message = 'The dashboard server did not answer'
+  }
+  if (message) failures.set(pid, `Could not raise this session: ${message}`)
+  draw()
+}
+
+const app = document.getElementById('app')
+app.addEventListener('click', e => {
+  const target = e.target.closest('[data-focus], [data-toggle], [data-quiet]')
+  if (!target) return
+  if (target.dataset.focus) return focus(Number(target.dataset.focus))
+  if (target.dataset.toggle) {
+    const pid = Number(target.dataset.toggle)
+    if (allDetails) {
+      allDetails = false
+      for (const r of snap.groups.flatMap(g => g.rows)) open.add(r.pid)
+    }
+    open.has(pid) ? open.delete(pid) : open.add(pid)
+    return draw()
+  }
+  const repo = target.dataset.quiet
+  quietShown.has(repo) ? quietShown.delete(repo) : quietShown.add(repo)
+  draw()
+})
+app.addEventListener('change', e => {
+  if (e.target.id !== 'all-details') return
+  allDetails = e.target.checked
+  if (!allDetails) open.clear()
+  draw()
+})
+
+restore()
+draw()
+connect()
+setInterval(tick, 15_000)
+</script>
+</body>
+</html>

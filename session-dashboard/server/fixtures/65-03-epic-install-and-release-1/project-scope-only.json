@@ -1,0 +1,12 @@
+{
+  "session-dashboard@ninthspace-marketplace": [
+    {
+      "scope": "project",
+      "projectPath": "/Users/user/Work/project-a",
+      "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/session-dashboard/0.1.0",
+      "version": "0.1.0",
+      "installedAt": "2026-12-14T12:00:00.000Z",
+      "lastUpdated": "2026-12-14T12:00:00.000Z"
+    }
+  ]
+}

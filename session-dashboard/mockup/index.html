@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session dashboard mockup</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f4;
+    --panel: #ffffff;
+    --ink: #1d1d1b;
+    --muted: #6b6b66;
+    --faint: #9a9a94;
+    --line: #e4e3de;
+    --hover: #f0efea;
+    --waiting: #d9480f;
+    --waiting-bg: #fff1e8;
+    --busy: #2b8a3e;
+    --idle: #a5a5a0;
+    --blocked: #c92a2a;
+    --accent: #1c64c8;
+    --error-bg: #fff0f0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a4a39c; --faint: #75746e;
+      --line: #33332f; --hover: #282826; --waiting: #ff8a4c; --waiting-bg: #3a2418;
+      --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a4a39c; --faint: #75746e;
+    --line: #33332f; --hover: #282826; --waiting: #ff8a4c; --waiting-bg: #3a2418;
+    --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--sans); }
+
+  /* Mockup controls: not part of the page. */
+  .mock { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+    padding: 8px 16px; background: #2d2d2a; color: #f2f1ec; font-size: 12px; }
+  .mock b { font-weight: 600; letter-spacing: .02em; }
+  .mock label { display: inline-flex; gap: 6px; align-items: center; }
+  .mock select, .mock button { font: inherit; color: inherit; background: #44443f; border: 1px solid #5b5b55; border-radius: 4px; padding: 2px 6px; }
+  .mock .note { color: #b8b7b0; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .summary { color: var(--muted); font-size: 13px; }
+  .stage { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel); }
+  .stage i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .conn { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .conn.down { color: var(--blocked); font-weight: 600; }
+
+  .banner { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 28px 20px; text-align: center; }
+  .banner h2 { font-size: 15px; margin: 0 0 6px; }
+  .banner p { margin: 0; color: var(--muted); }
+  a { color: var(--accent); }
+
+  .group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+  .group.has-waiting { border-color: var(--waiting); }
+  .group > h2 { font-size: 13px; font-weight: 600; margin: 0; padding: 9px 14px; border-bottom: 1px solid var(--line);
+    display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .group > h2 .path { color: var(--faint); font-weight: 400; font-family: var(--mono); font-size: 11px; overflow-wrap: anywhere; }
+
+  .row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 14px;
+    border-bottom: 1px solid var(--line); cursor: pointer; }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: var(--hover); }
+  .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .row.waiting { background: var(--waiting-bg); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: var(--idle); }
+  .dot.waiting { background: var(--waiting); box-shadow: 0 0 0 3px color-mix(in srgb, var(--waiting) 25%, transparent); }
+  .dot.busy { background: var(--busy); }
+  .title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .title .branch { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px; white-space: nowrap; }
+  .title .badge { font-size: 11px; font-weight: 600; color: var(--waiting); margin-left: 6px; white-space: nowrap; }
+  .ago { color: var(--muted); font-size: 12px; white-space: nowrap; text-align: right; }
+  .detail { grid-column: 2 / 4; color: var(--muted); font-size: 12.5px; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .detail code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .detail .tool { min-width: 0; overflow-wrap: anywhere; }
+  .detail .epic { font-family: var(--mono); font-size: 11.5px; }
+  .error { grid-column: 2 / 4; font-size: 12px; color: var(--blocked); background: var(--error-bg); border-radius: 4px; padding: 3px 8px; }
+
+  .quiet { padding: 7px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); cursor: pointer; }
+  .quiet:hover { background: var(--hover); }
+  .quiet:last-child { border-bottom: 0; }
+
+  .cpm { padding: 8px 14px 10px; border-top: 1px dashed var(--line); font-size: 12.5px; }
+  .cpm h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .cpm h3 .branch { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+  .cpm ul { margin: 0; padding: 0; list-style: none; }
+  .cpm li { display: flex; gap: 8px; padding: 2px 0; min-width: 0; }
+  .cpm .ref { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .cpm .story { min-width: 0; overflow-wrap: anywhere; }
+  .kind { font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .kind.in-progress { color: var(--busy); }
+  .kind.blocked { color: var(--blocked); }
+  .kind.waiting { color: var(--waiting); }
+  .reason { color: var(--muted); }
+  .decisions { margin-top: 6px; }
+  .decisions li::before { content: "→"; color: var(--waiting); }
+
+  @media (max-width: 520px) {
+    main { padding: 12px 16px; }
+    .row { grid-template-columns: 12px minmax(0, 1fr) auto; padding: 8px 12px; }
+    .cpm li { flex-wrap: wrap; gap: 2px 8px; }
+    .cpm .decisions li { flex-wrap: nowrap; }
+  }
+</style>
+</head>
+<body>
+<div class="mock" aria-label="Mockup controls">
+  <b>Mockup</b>
+  <label>State
+    <select id="m-state">
+      <option value="normal">Sessions</option>
+      <option value="stale">claude-monitor not running</option>
+      <option value="empty">No sessions</option>
+      <option value="disconnected">Event stream dropped</option>
+    </select>
+  </label>
+  <label>Theme
+    <select id="m-theme">
+      <option value="">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="m-stage" checked> Stagekeeper stage</label>
+  <label><input type="checkbox" id="m-fail"> Focus fails</label>
+  <button id="m-tick" type="button">+10 min</button>
+  <span class="note">Fixture data · click a row to focus it</span>
+</div>
+
+<main id="app"></main>
+
+<script>
+// ----- Fixture data, in the shape the server's snapshot sends -----
+const now = Date.now()
+const min = 60_000
+const fixture = {
+  monitor: 'running',
+  stage: { label: 'Work', colour: '#4c6ef5' },
+  groups: [
+    {
+      repo: '/Users/user/Work/git/repo-a',
+      rows: [
+        { pid: 10111, sessionId: 's1', title: 'Build spec 07', state: 'waiting', waitingFor: 'question', subagents: 0, cwd: '/Users/user/Work/git/repo-a',
+          activity: { command: '/cpm-next:do all 07', tool: 'AskUserQuestion', at: '' }, epic: '07-02-epic-payments', lastActive: now - 2 * min },
+        { pid: 10222, sessionId: 's2', title: 'Payroll export fix', state: 'busy', waitingFor: null, subagents: 1, cwd: '/Users/user/Work/git/repo-a-wt-export', branch: 'export-fix',
+          activity: { command: '/cpm-next:do 07-03', tool: 'Agent: Audit 07-03 S2', at: '' }, epic: '07-03-epic-export', lastActive: now - 20_000 },
+        { pid: 10999, sessionId: 's9', title: 'Old exploration', state: 'idle', waitingFor: null, subagents: 0, cwd: '/Users/user/Work/git/repo-a',
+          activity: { command: '/clear', tool: 'Read README.md', at: '' }, lastActive: now - 95 * min },
+      ],
+      cpm: [
+        { checkout: '/Users/user/Work/git/repo-a', branch: 'main', decisions: ['[07-02 S4, review] Walk through the refund screen and approve the wording', '[07-01 S2, input] Finance to confirm the VAT code'],
+          stories: [
+            { epic: '07-02-epic-payments', story: 3, title: 'Refunds post to the ledger', kind: 'in-progress' },
+            { epic: '07-02-epic-payments', story: 4, title: 'Refund screen copy', kind: 'waiting' },
+            { epic: '07-01-epic-accounts', story: 5, title: 'Import legacy accounts', kind: 'blocked', reason: 'the sandbox API returns 503' },
+          ] },
+        { checkout: '/Users/user/Work/git/repo-a-wt-export', branch: 'export-fix', decisions: [],
+          stories: [{ epic: '07-03-epic-export', story: 2, title: 'CSV export streams rows', kind: 'in-progress' }] },
+      ],
+    },
+    {
+      repo: '/Users/user/Work/git/repo-b',
+      rows: [
+        { pid: 10444, sessionId: 's4', title: 'Splash page tweaks', state: 'waiting', waitingFor: 'question', subagents: 0, cwd: '/Users/user/Work/git/repo-b', branch: 'lts-1',
+          activity: { tool: 'Edit hero.blade.php', at: '' }, lastActive: now - 6 * min },
+        { pid: 10555, sessionId: 's5', title: 'Ad-hoc questions', state: 'idle', waitingFor: null, subagents: 0, cwd: '/Users/user/Work/git/repo-b',
+          activity: { command: '/commit:commit', tool: 'Commit all staged changes', at: '' }, lastActive: now - 30 * min },
+        { pid: 10666, sessionId: 's6', title: 'Dependency audit', state: 'idle', waitingFor: null, subagents: 0, cwd: '/Users/user/Work/git/repo-b',
+          activity: { tool: 'Bash composer audit', at: '' }, lastActive: now - 3 * 60 * min },
+      ],
+      cpm: [],
+    },
+    {
+      repo: '/Users/user/scratch',
+      rows: [
+        { pid: 10777, sessionId: 's7', title: 'Quick script', state: 'busy', waitingFor: null, subagents: 0, cwd: '/Users/user/scratch',
+          activity: { tool: 'Write convert.py', at: '' }, lastActive: now - 45_000 },
+      ],
+      cpm: [],
+    },
+  ],
+}
+
+// ----- Rendering: the code page/index.html will use, fed by the event stream -----
+const QUIET_AFTER = 30 * min
+let snap = fixture
+let connected = true
+let offset = 0               // the mockup's "+10 min" control moves the clock forward
+const expanded = new Set()   // groups whose quiet rows are shown
+const failures = new Map()   // pid → focus error message
+
+const clock = () => Date.now() + offset
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const base = path => path.split('/').filter(Boolean).pop() ?? path
+
+function ago(ms) {
+  if (ms === undefined) return ''
+  const s = Math.max(0, Math.round((clock() - ms) / 1000))
+  if (s < 60) return 'now'
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60)
+  return h < 24 ? `${h} h ${m % 60 ? `${m % 60} min` : ''}`.trim() : `${Math.floor(h / 24)} d`
+}
+
+function isQuiet(row) {
+  return row.state !== 'waiting' && row.lastActive !== undefined && clock() - row.lastActive > QUIET_AFTER
+}
+
+function rowHtml(row) {
+  const failure = failures.get(row.pid)
+  const detail = [
+    row.activity.command ? `<code>${esc(row.activity.command)}</code>` : '',
+    row.activity.tool ? `<span class="tool">${esc(row.activity.tool)}</span>` : '',
+    row.epic ? `<span class="epic">${esc(row.epic)}</span>` : '',
+  ].filter(Boolean).join('')
+  return `<div class="row ${row.state === 'waiting' ? 'waiting' : ''}" role="button" tabindex="0" data-pid="${row.pid}"
+      title="Raise this session's terminal tab">
+    <span class="dot ${esc(row.state)}" aria-label="${esc(row.state)}"></span>
+    <span class="title">${esc(row.title || base(row.cwd))}${row.branch ? `<span class="branch">${esc(row.branch)}</span>` : ''}${row.state === 'waiting' ? `<span class="badge">waiting${row.waitingFor ? ` · ${esc(row.waitingFor)}` : ''}</span>` : ''}${row.subagents ? `<span class="branch">${row.subagents} subagent${row.subagents > 1 ? 's' : ''}</span>` : ''}</span>
+    <span class="ago" data-at="${row.lastActive ?? ''}">${ago(row.lastActive)}</span>
+    ${detail ? `<div class="detail">${detail}</div>` : ''}
+    ${failure ? `<div class="error">${esc(failure)}</div>` : ''}
+  </div>`
+}
+
+function cpmHtml(section, multiple) {
+  if (section.stories.length === 0 && section.decisions.length === 0) return ''
+  const label = multiple || section.branch ? `cpm-next · <span class="branch">${esc(section.branch ?? base(section.checkout))}</span>` : 'cpm-next'
+  const stories = section.stories.map(s => `<li><span class="kind ${s.kind}">${s.kind === 'in-progress' ? 'building' : s.kind === 'waiting' ? 'needs you' : 'blocked'}</span>
+      <span class="ref">${esc(s.epic.slice(0, 5))} S${s.story}</span>
+      <span class="story">${esc(s.title)}${s.reason ? ` <span class="reason">— ${esc(s.reason)}</span>` : ''}</span></li>`).join('')
+  const decisions = section.decisions.length ? `<ul class="decisions">${section.decisions.map(d => `<li><span class="story">${esc(d)}</span></li>`).join('')}</ul>` : ''
+  return `<div class="cpm"><h3>${label}</h3><ul>${stories}</ul>${decisions}</div>`
+}
+
+function groupHtml(group) {
+  const rows = [...group.rows].sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting'))
+  const shown = rows.filter(r => !isQuiet(r) || expanded.has(group.repo))
+  const quiet = rows.length - shown.length
+  const waiting = rows.some(r => r.state === 'waiting')
+  return `<section class="group ${waiting ? 'has-waiting' : ''}">
+    <h2>${esc(base(group.repo))}<span class="path">${esc(group.repo)}</span></h2>
+    ${shown.map(rowHtml).join('')}
+    ${quiet ? `<div class="quiet" role="button" tabindex="0" data-expand="${esc(group.repo)}">${quiet} quiet</div>` : ''}
+    ${group.cpm.map(c => cpmHtml(c, group.cpm.length > 1)).join('')}
+  </section>`
+}
+
+function render() {
+  const app = document.getElementById('app')
+  const rows = snap.groups.flatMap(g => g.rows)
+  const waiting = rows.filter(r => r.state === 'waiting').length
+  const stage = snap.stage ? `<span class="stage"><i style="background:${esc(snap.stage.colour)}"></i>${esc(snap.stage.label)}</span>` : ''
+  const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
+  const header = `<header><h1>Sessions</h1>${snap.monitor === 'running' ? `<span class="summary">${rows.length} live · ${waiting} waiting</span>` : ''}${stage}${conn}</header>`
+
+  if (snap.monitor !== 'running') {
+    app.innerHTML = header + `<div class="banner"><h2>claude-monitor is not running</h2>
+      <p>Start it from the menu bar, or install it from <a href="https://github.com/ninthspace/claude-monitor">the claude-monitor repository</a>.</p></div>`
+    return
+  }
+  if (snap.groups.length === 0) {
+    app.innerHTML = header + '<div class="banner"><h2>No live sessions</h2><p>Sessions appear here as Claude Code starts them.</p></div>'
+    return
+  }
+  const groups = [...snap.groups].sort((a, b) => b.rows.some(r => r.state === 'waiting') - a.rows.some(r => r.state === 'waiting'))
+  app.innerHTML = header + groups.map(groupHtml).join('')
+}
+
+function tick() {
+  for (const el of document.querySelectorAll('.ago[data-at]')) {
+    if (el.dataset.at) el.textContent = ago(Number(el.dataset.at))
+  }
+}
+
+// ----- Focus: the page posts /focus/{pid}; the mockup fakes the answer -----
+async function focus(pid) {
+  failures.delete(pid)
+  const fail = document.getElementById('m-fail').checked
+  if (fail) failures.set(pid, 'Could not raise this session: claude-monitor did not answer (502)')
+  render()
+}
+
+document.getElementById('app').addEventListener('click', e => {
+  const expand = e.target.closest('[data-expand]')
+  if (expand) { expanded.add(expand.dataset.expand); render(); return }
+  const row = e.target.closest('.row[data-pid]')
+  if (row) focus(Number(row.dataset.pid))
+})
+document.getElementById('app').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return
+  const target = e.target.closest('[data-expand], .row[data-pid]')
+  if (target) { e.preventDefault(); target.click() }
+})
+
+// ----- Mockup controls -----
+function applyState() {
+  const state = document.getElementById('m-state').value
+  const withStage = document.getElementById('m-stage').checked
+  connected = state !== 'disconnected'
+  snap = state === 'stale' ? { monitor: 'not-running', groups: [] }
+    : state === 'empty' ? { monitor: 'running', groups: [] }
+    : { ...fixture }
+  if (withStage && fixture.stage) snap.stage = fixture.stage
+  else delete snap.stage
+  render()
+}
+for (const id of ['m-state', 'm-stage']) document.getElementById(id).addEventListener('change', applyState)
+document.getElementById('m-theme').addEventListener('change', e => {
+  if (e.target.value) document.documentElement.dataset.theme = e.target.value
+  else delete document.documentElement.dataset.theme
+})
+document.getElementById('m-tick').addEventListener('click', () => { offset += 10 * min; render() })
+
+applyState()
+setInterval(tick, 15_000)
+</script>
+</body>
+</html>

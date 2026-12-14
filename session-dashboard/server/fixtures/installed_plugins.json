@@ -1,0 +1,344 @@
+{
+  "version": 2,
+  "plugins": {
+    "document-skills@anthropic-agent-skills": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/anthropic-agent-skills/document-skills/c82f95bc9d46",
+        "version": "c82f95bc9d46",
+        "installedAt": "2025-10-24T10:43:24.856Z",
+        "lastUpdated": "2026-12-07T10:06:25.262Z",
+        "gitCommitSha": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      }
+    ],
+    "osgrep@osgrep": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/osgrep/osgrep/0.4.3",
+        "version": "0.4.3",
+        "installedAt": "2025-12-11T16:46:23.542Z",
+        "lastUpdated": "2025-12-11T16:46:23.542Z",
+        "gitCommitSha": "2a72cb6d9b2dba1b38f3638307d0580e8cf40851"
+      }
+    ],
+    "playground@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-plugins-official/playground/c976f697a0dd",
+        "version": "c976f697a0dd",
+        "installedAt": "2026-01-30T10:25:33.416Z",
+        "lastUpdated": "2026-12-11T17:16:06.865Z",
+        "gitCommitSha": "c976f697a0dd00000000dc827c8a1b68c62c2563",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/playground"
+        }
+      }
+    ],
+    "php-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-plugins-official/php-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-02-02T11:45:52.461Z",
+        "lastUpdated": "2026-02-02T11:45:52.461Z",
+        "gitCommitSha": "27d2b86d72da27c64585150857cee8472ad47abb"
+      }
+    ],
+    "marketing-skills@marketingskills": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/marketingskills/marketing-skills/a04cb61a577a",
+        "version": "a04cb61a577a",
+        "installedAt": "2026-02-16T15:11:05.505Z",
+        "lastUpdated": "2026-02-16T15:11:05.505Z",
+        "gitCommitSha": "a04cb61a577a20d9ab0f3da2a2d99c17a0476ded",
+        "entryDeclarations": {
+          "skills": [
+            "./skills/ab-test-setup",
+            "./skills/analytics-tracking",
+            "./skills/competitor-alternatives",
+            "./skills/content-strategy",
+            "./skills/copy-editing",
+            "./skills/copywriting",
+            "./skills/email-sequence",
+            "./skills/form-cro",
+            "./skills/free-tool-strategy",
+            "./skills/launch-strategy",
+            "./skills/marketing-ideas",
+            "./skills/marketing-psychology",
+            "./skills/onboarding-cro",
+            "./skills/page-cro",
+            "./skills/paid-ads",
+            "./skills/paywall-upgrade-cro",
+            "./skills/popup-cro",
+            "./skills/pricing-strategy",
+            "./skills/product-marketing-context",
+            "./skills/programmatic-seo",
+            "./skills/referral-program",
+            "./skills/schema-markup",
+            "./skills/seo-audit",
+            "./skills/signup-flow-cro",
+            "./skills/social-content"
+          ],
+          "strict": false,
+          "relativeSource": "./"
+        }
+      }
+    ],
+    "ralph-wiggum@claude-code-plugins": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-code-plugins/ralph-wiggum/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-04-01T15:47:37.378Z",
+        "lastUpdated": "2026-04-01T15:47:37.378Z",
+        "gitCommitSha": "b4fa5f85f3d2e02b47f67ab2e348ce6101fb7b5a"
+      }
+    ],
+    "caveman@caveman": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/caveman/caveman/9ee0e352c690",
+        "version": "9ee0e352c690",
+        "installedAt": "2026-04-08T10:13:25.184Z",
+        "lastUpdated": "2026-04-08T10:13:25.184Z",
+        "gitCommitSha": "9ee0e352c69024ab05fab692c760f3cf7a67950c"
+      }
+    ],
+    "diagram-design@diagram-design": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/diagram-design/diagram-design/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-05-15T13:33:49.090Z",
+        "lastUpdated": "2026-05-15T13:33:49.090Z",
+        "gitCommitSha": "0ab077f2291e9056554d48a90c4ff45f0b7029a5",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
+      }
+    ],
+    "security-guidance@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-plugins-official/security-guidance/2.0.25",
+        "version": "2.0.25",
+        "installedAt": "2026-05-27T13:29:32.097Z",
+        "lastUpdated": "2026-12-11T17:16:06.864Z",
+        "gitCommitSha": "c976f697a0dd00000000dc827c8a1b68c62c2563",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/security-guidance"
+        }
+      }
+    ],
+    "frontend-design@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-plugins-official/frontend-design/1.1.1",
+        "version": "1.1.1",
+        "installedAt": "2026-06-17T08:38:48.137Z",
+        "lastUpdated": "2026-10-28T09:10:48.846Z",
+        "gitCommitSha": "f8c5e7a1dcb71b10cb74586224b5401f3de5db28"
+      }
+    ],
+    "laravel@laravel": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/laravel/laravel/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-07-21T14:22:33.741Z",
+        "lastUpdated": "2026-07-21T14:22:33.741Z",
+        "gitCommitSha": "98120d69880dca02e3b3f426ca7e203ebbf3bb55",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./laravel"
+        }
+      }
+    ],
+    "ralph-loop@ninthspace-ralph": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-ralph/ralph-loop/1.2.1",
+        "version": "1.2.1",
+        "installedAt": "2026-08-03T09:47:24.724Z",
+        "lastUpdated": "2026-08-03T09:47:24.724Z",
+        "gitCommitSha": "b471b8b3aebb2a4d1dab44c39b29a8c3c45fa6ad",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
+      }
+    ],
+    "cpm-next@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/cpm-next/0.27.0",
+        "version": "0.27.0",
+        "installedAt": "2026-09-24T08:39:15.159Z",
+        "lastUpdated": "2026-12-09T17:10:08.323Z",
+        "gitCommitSha": "e51f2e10b13a30877cdb74ffa692558269a973e7",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./cpm-next"
+        }
+      }
+    ],
+    "filament-mockup@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/filament-mockup/1.1.0",
+        "version": "1.1.0",
+        "installedAt": "2026-09-24T08:39:15.259Z",
+        "lastUpdated": "2026-09-24T08:39:15.259Z",
+        "gitCommitSha": "28bb88308d4c816a0988279d84b3ff1e7de78b04",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./filament-mockup"
+        }
+      }
+    ],
+    "whats-next@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/whats-next/0.3.0",
+        "version": "0.3.0",
+        "installedAt": "2026-10-02T15:29:22.927Z",
+        "lastUpdated": "2026-11-02T09:10:41.155Z",
+        "gitCommitSha": "8f9fa731adc678e4b78c2ce22f07d23cff665794",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./whats-next"
+        }
+      }
+    ],
+    "weather@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/weather/0.1.2",
+        "version": "0.1.2",
+        "installedAt": "2026-10-02T15:29:22.861Z",
+        "lastUpdated": "2026-10-02T15:42:19.636Z",
+        "gitCommitSha": "183686bd4c63821692c977e50c77652b044874bd",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./weather"
+        }
+      }
+    ],
+    "generated-files@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/generated-files/0.1.1",
+        "version": "0.1.1",
+        "installedAt": "2026-10-02T15:29:22.772Z",
+        "lastUpdated": "2026-10-02T15:42:19.626Z",
+        "gitCommitSha": "183686bd4c63821692c977e50c77652b044874bd",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./generated-files"
+        }
+      }
+    ],
+    "cpm-next-models@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/cpm-next-models/0.4.0",
+        "version": "0.4.0",
+        "installedAt": "2026-10-21T11:14:48.096Z",
+        "lastUpdated": "2026-11-11T09:01:57.908Z",
+        "gitCommitSha": "0a4e609accc3f530bf0c734503bc41b0babffaba",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./cpm-next-models"
+        }
+      }
+    ],
+    "cpm-next-progress@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/cpm-next-progress/0.9.1",
+        "version": "0.9.1",
+        "installedAt": "2026-10-06T15:56:52.344Z",
+        "lastUpdated": "2026-11-11T14:49:36.255Z",
+        "gitCommitSha": "1d2b141e97fcec54ce8a13b806a301eb74fcc179",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./cpm-next-progress"
+        }
+      }
+    ],
+    "plugin-sync@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/plugin-sync/0.1.0",
+        "version": "0.1.0",
+        "installedAt": "2026-10-08T16:27:47.628Z",
+        "lastUpdated": "2026-10-08T16:27:47.628Z",
+        "gitCommitSha": "4de66513e3dcc74865d1bd521f9c12609c98b2c6",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugin-sync"
+        }
+      }
+    ],
+    "aikido@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/claude-plugins-official/aikido/1.2.14",
+        "version": "1.2.14",
+        "installedAt": "2026-10-27T15:54:14.510Z",
+        "lastUpdated": "2026-11-20T17:45:47.611Z",
+        "gitCommitSha": "e72df7749ff54736bc1a6b57acff0c7799c9bda7"
+      }
+    ],
+    "commit@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/commit/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-11-13T17:30:11.863Z",
+        "lastUpdated": "2026-11-13T17:30:11.863Z",
+        "gitCommitSha": "bf6b68c42d72c1d66e05d03d2ca981055467d048",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./commit"
+        }
+      }
+    ],
+    "cpm-mini@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/cpm-mini/0.1.0",
+        "version": "0.1.0",
+        "installedAt": "2026-11-30T09:15:18.773Z",
+        "lastUpdated": "2026-11-30T09:15:18.773Z",
+        "gitCommitSha": "5384933b758be3a8c8d1aa8080033579f5f951af",
+        "entryDeclarations": {
+          "strict": true,
+          "sourceIsExternal": true
+        }
+      }
+    ],
+    "local-models@local-models": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/local-models/local-models/0.1.0",
+        "version": "0.1.0",
+        "installedAt": "2026-12-03T14:46:48.718Z",
+        "lastUpdated": "2026-12-03T14:46:48.718Z"
+      }
+    ],
+    "session-dashboard@ninthspace-marketplace": [
+      {
+        "scope": "user",
+        "installPath": "/Users/user/.claude/plugins/cache/ninthspace-marketplace/session-dashboard/0.1.0",
+        "version": "0.1.0",
+        "installedAt": "2026-12-14T12:00:00.000Z",
+        "lastUpdated": "2026-12-14T12:00:00.000Z"
+      }
+    ]
+  }
+}

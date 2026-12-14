@@ -1,0 +1,12 @@
+{
+  "cwd": "/Users/user/Work/git/repo-c",
+  "displayName": "Session title 7",
+  "folder": "repo-c",
+  "pid": 123,
+  "sessionId": "00000000-0000-4000-8000-000000000007",
+  "state": "idle",
+  "subagents": 0,
+  "terminal": "Ghostty",
+  "title": "Session title 7",
+  "waitingFor": null
+}

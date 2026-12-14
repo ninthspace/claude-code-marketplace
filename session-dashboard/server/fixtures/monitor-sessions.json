@@ -1,0 +1,77 @@
+{
+  "appPid": 790,
+  "sessions": [
+    {
+      "cwd": "/Users/user/Work/git/repo-a",
+      "displayName": "Session title 1",
+      "folder": "repo-a",
+      "pid": 10111,
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "state": "waiting",
+      "subagents": 0,
+      "terminal": "Ghostty",
+      "title": "Session title 1",
+      "waitingFor": "question"
+    },
+    {
+      "cwd": "/Users/user/Work/git/repo-a",
+      "displayName": "Session title 2",
+      "folder": "repo-a",
+      "pid": 10222,
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "state": "idle",
+      "subagents": 0,
+      "terminal": "Ghostty",
+      "title": "Session title 2",
+      "waitingFor": null
+    },
+    {
+      "cwd": "/Users/user/Work/git/repo-b",
+      "displayName": "Session title 3",
+      "folder": "repo-b",
+      "pid": 10333,
+      "sessionId": "00000000-0000-4000-8000-000000000003",
+      "state": "idle",
+      "subagents": 2,
+      "terminal": "Ghostty",
+      "title": "Session title 3",
+      "waitingFor": null
+    },
+    {
+      "cwd": "/Users/user/Work/git/repo-b",
+      "displayName": "Session title 4",
+      "folder": "repo-b",
+      "pid": 10444,
+      "sessionId": "00000000-0000-4000-8000-000000000004",
+      "state": "waiting",
+      "subagents": 0,
+      "terminal": "Ghostty",
+      "title": "Session title 4",
+      "waitingFor": "question"
+    },
+    {
+      "cwd": "/Users/user/Work/git/repo-c",
+      "displayName": "Session title 5",
+      "folder": "repo-c",
+      "pid": 10555,
+      "sessionId": "00000000-0000-4000-8000-000000000005",
+      "state": "idle",
+      "subagents": 0,
+      "terminal": "Ghostty",
+      "title": "Session title 5",
+      "waitingFor": null
+    },
+    {
+      "cwd": "/Users/user/Work/git/repo-a",
+      "displayName": "Session title 2",
+      "folder": "repo-a",
+      "pid": 10999,
+      "sessionId": "00000000-0000-4000-8000-000000000006",
+      "state": "busy",
+      "subagents": 0,
+      "terminal": "Ghostty",
+      "title": "Session title 2",
+      "waitingFor": null
+    }
+  ]
+}

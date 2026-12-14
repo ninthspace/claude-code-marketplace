@@ -78,6 +78,7 @@ claude plugin update cpm-next@ninthspace-marketplace      # and each other plugi
 /plugin install generated-files@ninthspace-marketplace
 /plugin install weather@ninthspace-marketplace
 /plugin install commit@ninthspace-marketplace
+/plugin install session-dashboard@ninthspace-marketplace
 ```
 
 ## Available Plugins
@@ -467,6 +468,25 @@ A Claude Code mod (a plugin of function hooks). Shows the condition and temperat
 
 **Develop:** `claude plugin validate weather` and `claude plugin test weather`.
 
+### Session Dashboard
+
+**Every live Claude Code session on one local page, grouped by repository**
+
+A local web server, started at login by a LaunchAgent, serving `http://127.0.0.1:4777`. Each repository is a card; each session shows its state, title, what it is doing now and, on request, its command, epic, folder and the cpm-next stories and decisions of its checkout. The page updates as sessions change. The terminal icon on a session raises its tab through claude-monitor. Sessions idle for more than 30 minutes fold into a "quiet" line. The current stagekeeper stage shows in the header when stagekeeper is installed.
+
+**Requires:** macOS, [claude-monitor](https://github.com/ninthspace/claude-monitor) running, and Node 24 or later. stagekeeper is optional.
+
+**Quick Start:**
+```bash
+/plugin install session-dashboard@ninthspace-marketplace
+/session-dashboard install
+/session-dashboard open
+```
+
+`/session-dashboard status` reports whether the server runs and what it found; `/session-dashboard uninstall` removes the LaunchAgent. Details in [session-dashboard/README.md](session-dashboard/README.md).
+
+**Develop:** `claude plugin validate session-dashboard`, and `node --test 'session-dashboard/server/**/*.test.ts'` from the repository root.
+
 ### Commit
 
 **Stage everything, commit with a structured message, and optionally push and watch the deployment**
@@ -513,6 +533,7 @@ The full names are `/commit:commit` and `/commit:commitp`. Use them if another p
 /plugin uninstall filament-mockup@ninthspace-marketplace
 /plugin uninstall generated-files@ninthspace-marketplace
 /plugin uninstall weather@ninthspace-marketplace
+/plugin uninstall session-dashboard@ninthspace-marketplace
 
 # Remove the entire marketplace
 /plugin marketplace remove ninthspace-marketplace

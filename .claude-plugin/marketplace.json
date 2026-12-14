@@ -133,6 +133,18 @@
       ]
     },
     {
+      "name": "session-dashboard",
+      "source": "./session-dashboard",
+      "description": "A local web page, served at login, that lists every live Claude Code session grouped by repository with what each is doing, updated in real time; clicking a session's terminal icon raises its tab through claude-monitor.",
+      "version": "0.1.0",
+      "keywords": [
+        "sessions",
+        "dashboard",
+        "claude-monitor",
+        "cpm-next"
+      ]
+    },
+    {
       "name": "cpm-next-models",
       "source": "./cpm-next-models",
       "description": "Keeps a cpm-next skill's frontmatter model and effort for every turn of its run, including your replies to its questions, and runs `do all` at high effort; released when you run another skill, switch model or effort, or /clear.",
