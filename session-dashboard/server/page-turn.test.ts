@@ -44,15 +44,16 @@ const row = (pid: number, title: string, fields: Record<string, unknown>) => ({
   pid, title, cwd: `/repo/${title}`, checkout: '/repo', activity: {}, ...fields,
 })
 
-/** The seven rows: (a) and (b) are your turn, (b) folded as quiet. */
+/** The eight rows: (a), (b) and (h) are your turn, only (a) within 10 minutes; (b) is folded as quiet. */
 const ROWS = {
-  a: row(1, 'a-turn', { state: 'idle', subagents: 0, lastActive: NOW - 12 * MIN }),
+  a: row(1, 'a-turn', { state: 'idle', subagents: 0, lastActive: NOW - 4 * MIN }),
   b: row(2, 'b-quiet-turn', { state: 'idle', subagents: 0, lastActive: NOW - 45 * MIN }),
   c: row(3, 'c-idle-no-turn-yet', { state: 'idle', subagents: 0 }),
   d: row(4, 'd-idle-subagents', { state: 'idle', subagents: 2, lastActive: NOW - 5 * MIN }),
   e: row(5, 'e-waiting', { state: 'waiting', waitingFor: 'question', subagents: 0, lastActive: NOW - 2 * MIN }),
   f: row(6, 'f-busy', { state: 'busy', subagents: 0, lastActive: NOW - 1 * MIN }),
   g: row(7, 'g-unknown', { state: '', subagents: 0, lastActive: NOW - 3 * MIN }),
+  h: row(8, 'h-older-turn', { state: 'idle', subagents: 0, lastActive: NOW - 15 * MIN }),
 }
 const group = (rows: unknown[]) => ({ repo: '/repo', rows, cpm: [] })
 const SNAP = { monitor: 'running', groups: [group(Object.values(ROWS))] }
@@ -68,18 +69,24 @@ const countText = (card: string) => /<span class="count">(.*?)<\/span>\n/.exec(c
 const quietText = (card: string) => /<button class="quiet[^>]*>(?:<svg.*?<\/svg>)(.*?)<\/button>/s.exec(card)![1]
 const summaryText = (header: string) => /<span class="summary">(.*?)<\/span>/.exec(header)?.[1]
 
-test('rows (a) and (b) are your turn: a your-turn chip with no time in the waiting slot, with its title, and a your-turn dot; (e) keeps its waiting chip', async () => {
+test('every finished turn has the your-turn dot; only (a), whose turn ended within 10 minutes, has the chip, with its title and no time, in the waiting slot; (e) keeps its waiting chip', async () => {
   const p = await page(SNAP)
-  for (const r of [ROWS.a, ROWS.b]) {
-    const html = rowOf(p, r)
-    assert.ok(html.includes(TURN_CHIP), `${r.title}: ${html}`)
-    assert.match(html, TURN_DOT, r.title)
-    // The chip sits where the waiting chip would, first after the branch, and holds no time.
-    assert.match(html, /<div class="chips"><span class="chip turn"[^>]*>your turn<\/span><\/div>/, r.title)
-  }
+  for (const r of [ROWS.a, ROWS.b, ROWS.h]) assert.match(rowOf(p, r), TURN_DOT, r.title)
+  const fresh = rowOf(p, ROWS.a)
+  assert.ok(fresh.includes(TURN_CHIP), fresh)
+  // The chip sits where the waiting chip would, first after the branch, and holds no time.
+  assert.match(fresh, /<div class="chips"><span class="chip turn"[^>]*>your turn<\/span><\/div>/)
+  for (const r of [ROWS.b, ROWS.h]) assert.ok(!rowOf(p, r).includes('chip turn'), `${r.title}: no chip after 10 minutes`)
   const waiting = rowOf(p, ROWS.e)
   assert.ok(waiting.includes('<span class="chip wait">waiting · question</span>'), waiting)
   assert.ok(!waiting.includes('your turn'), waiting)
+})
+
+test('the chip appears at 10 minutes and is gone at 10 minutes and one second', async () => {
+  const p = await page(SNAP)
+  const at = (ms: number) => rowOf(p, { ...ROWS.a, lastActive: NOW - ms })
+  assert.ok(at(10 * MIN).includes('chip turn'))
+  assert.ok(!at(10 * MIN + 1000).includes('chip turn'))
 })
 
 test('control: rows (c), (d), (f) and (g) carry no your-turn chip or label', async () => {
@@ -91,12 +98,12 @@ test('control: rows (c), (d), (f) and (g) carry no your-turn chip or label', asy
   }
 })
 
-test('the card header, the quiet line and the page header count only the your-turn row not folded as quiet', async () => {
+test('the card and page headers count only the turn that ended within 10 minutes, and the quiet line counts none', async () => {
   const p = await page(SNAP)
   const card = p.run('cardHtml(snap.groups[0])') as string
-  assert.equal(countText(card), '1 waiting · 1 your turn · 7 sessions')
-  assert.equal(quietText(card), '1 quiet · 1 your turn')
-  assert.equal(summaryText(p.run('headerHtml()')), '7 live · 1 waiting · 1 your turn')
+  assert.equal(countText(card), '1 waiting · 1 your turn · 8 sessions')
+  assert.equal(quietText(card), '1 quiet')
+  assert.equal(summaryText(p.run('headerHtml()')), '8 live · 1 waiting · 1 your turn')
 })
 
 test('control: a group holding only the busy row shows no your-turn part in the card or page header', async () => {
@@ -161,4 +168,28 @@ test('a session in the repository the card names shows no Folder row; one in a w
   assert.equal(folderRow(at), false, 'the session at the repository has no Folder row')
   assert.equal(folderRow(sub), true, 'the session in a subdirectory has a Folder row')
   assert.ok(sub.includes('/repo/packages/api'), 'the Folder row gives the subdirectory')
+})
+
+// The cpm section: drawn once per checkout in the card, while any of that checkout's rows is open.
+
+const SECTION = { checkout: '/repo', branch: 'perf-2', stories: [{ epic: '21-06-epic-user-checks', story: 1, title: 'Walkthrough', kind: 'waiting' }], decisions: [] }
+
+test('two open sessions in one checkout draw its cpm section once, in the card, and each keeps its needs-you chip', async () => {
+  const one = row(21, 'one', { state: 'idle', subagents: 0, cwd: '/repo', lastActive: NOW - MIN })
+  const two = row(22, 'two', { state: 'idle', subagents: 0, cwd: '/repo', lastActive: NOW - MIN })
+  const p = await page({ monitor: 'running', groups: [{ repo: '/repo', rows: [one, two], cpm: [SECTION] }] })
+  p.run('allDetails = true')
+  const card = p.run('cardHtml(snap.groups[0])') as string
+  assert.equal(card.split('<div class="cpm">').length - 1, 1, card)
+  assert.equal(card.split('1 needs you').length - 1, 2, 'each row keeps its chip')
+  assert.ok(card.indexOf('<div class="cpm">') > card.indexOf('data-pid="22"'), 'the section follows the rows')
+})
+
+test('control: with no row of the checkout open, the card draws no cpm section', async () => {
+  const one = row(21, 'one', { state: 'idle', subagents: 0, cwd: '/repo', lastActive: NOW - MIN })
+  const p = await page({ monitor: 'running', groups: [{ repo: '/repo', rows: [one], cpm: [SECTION] }] })
+  const card = p.run('cardHtml(snap.groups[0])') as string
+  assert.ok(!card.includes('<div class="cpm">'), card)
+  p.run('open.add(21)')
+  assert.ok((p.run('cardHtml(snap.groups[0])') as string).includes('<div class="cpm">'))
 })

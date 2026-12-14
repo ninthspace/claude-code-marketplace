@@ -24,11 +24,11 @@ Each repository is a card, with one row per live session. A row's dot and chip s
 
 | Shown | Meaning |
 |---|---|
-| `your turn` (violet chip and dot) | The session finished its turn and has no subagents running: it is waiting for your next prompt. A session that has not had a turn yet, or whose subagents are still running, does not show it. |
+| `your turn` (violet dot, and a chip for 10 minutes) | The session finished its turn and has no subagents running: it is waiting for your next prompt. The violet dot stays while it waits; the `your turn` chip shows only for the first 10 minutes after the turn ended. A session that has not had a turn yet, or whose subagents are still running, does not show either. |
 | `waiting` (orange chip and dot) | The session stopped on a permission prompt or a question claude-monitor recognises, with what it waits for after the `·`. |
 | `needs you` | The repository's cpm-next stories waiting on you, counted from its epic docs. It is about the repository, not the session. |
 
-A busy session has a green dot, and any other a grey one. The card header and the page header count the `waiting` and `your turn` sessions. A session idle for more than 30 minutes is folded into the card's quiet line, which counts its `your turn` sessions too; the headers leave those out.
+A busy session has a green dot, and any other a grey one. The card header and the page header count the `waiting` sessions and the `your turn` sessions whose chip shows. A session idle for more than 30 minutes is folded into the card's quiet line.
 
 The page header shows no stage: the stage pill and its reading of the stage tool were removed in 0.1.3.
 

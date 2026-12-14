@@ -3,7 +3,7 @@
 **Source spec**: docs/specifications/62-spec-learning-within-each-repo.md  
 **Date**: 2026-12-04  
 **Amended**: 2026-12-04 — covers the `docs/cpm/` sources, requires at least one accepted rule, and says what stays after a drop (review 19)  
-**Status**: Pending  
+**Status**: Withdrawn — the user withdrew the check (2026-12-14)  
 **Blocked by**: Epic 62-05-epic-walks-and-release  
 **Lessons**: docs/library/01-library-lessons-learned.md → "A check that passes may be passing for a reason other than the one you want" (Story 1)
 

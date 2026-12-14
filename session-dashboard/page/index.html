@@ -123,7 +123,8 @@
 
   /* cpm-next: kind, reference and title in fixed columns so titles line up. */
   .cpm { grid-column: 2 / -1; display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 18px; }
-  .row.open .cpm { display: block; }
+  /* The card holds one cpm section per checkout, shown while any of that checkout's rows is open. */
+  .card > .cpm { display: block; margin: 0; padding: 8px 12px 10px 30px; border-top: 0; border-bottom: 1px solid var(--line); }
   .chip.need { font-family: var(--sans); font-weight: 600; color: var(--waiting); border-color: color-mix(in srgb, var(--waiting) 40%, transparent); }
   .chip.block { font-family: var(--sans); font-weight: 600; color: var(--blocked); border-color: color-mix(in srgb, var(--blocked) 40%, transparent); }
   .cpm h3 { margin: 0 0 4px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; color: var(--faint); text-transform: uppercase; }
@@ -183,6 +184,9 @@ const isQuiet = row => row.state !== 'waiting' && row.lastActive !== undefined &
 /** Finished its turn and waiting for the next prompt: idle, no subagent running, and it has had a turn. */
 const isTurn = row => row.state === 'idle' && !row.subagents && row.lastActive !== undefined
 const TURN_TITLE = 'Finished its turn; waiting for your next prompt'
+// The violet dot shows every finished turn; the chip and the header counts only one that ended in the last 10 minutes.
+const TURN_FRESH = 10 * min
+const isFreshTurn = row => isTurn(row) && clock() - row.lastActive <= TURN_FRESH
 
 function rowHtml(row, section, repo) {
   const isOpen = allDetails || open.has(row.pid)
@@ -196,7 +200,7 @@ function rowHtml(row, section, repo) {
   const chips = [
     row.branch && `<span class="chip">${esc(row.branch)}</span>`,
     row.state === 'waiting' && `<span class="chip wait">waiting${row.waitingFor ? ` · ${esc(row.waitingFor)}` : ''}</span>`,
-    isTurn(row) && `<span class="chip turn" title="${TURN_TITLE}">your turn</span>`,
+    isFreshTurn(row) && `<span class="chip turn" title="${TURN_TITLE}">your turn</span>`,
     row.subagents && `<span class="chip">${row.subagents} subagent${row.subagents > 1 ? 's' : ''}</span>`,
     count(section, 'waiting') && `<span class="chip need" title="Stories waiting on you">${count(section, 'waiting')} needs you</span>`,
     count(section, 'blocked') && `<span class="chip block" title="Blocked stories">${count(section, 'blocked')} blocked</span>`,
@@ -209,7 +213,6 @@ function rowHtml(row, section, repo) {
     ${row.activity.tool ? `<div class="doing" title="${esc(row.activity.tool)}">${esc(row.activity.tool)}</div>` : ''}
     ${chips ? `<div class="chips">${chips}</div>` : ''}
     <dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
-    ${section ? cpmHtml(section) : ''}
     ${failure ? `<div class="error" role="alert">${esc(failure)}</div>` : ''}
   </div>`
 }
@@ -258,16 +261,21 @@ function cpmHtml(section) {
   return `<div class="cpm"><h3>${label}</h3><ul class="items">${group('Needs you', 'needs', needs)}${group('Blocked', 'blocked', blocked)}${group('Building', 'building', building)}</ul></div>`
 }
 
+/** Each cpm section once, for the checkouts of the shown rows with one open, in the order those rows appear. */
+function cardSections(group, shown) {
+  const drawn = new Set()
+  return shown.filter(r => allDetails || open.has(r.pid)).map(r => sectionOf(r, group.cpm)).filter(c => c && !drawn.has(c.checkout) && drawn.add(c.checkout)).map(cpmHtml).join('')
+}
+
 function cardHtml(group) {
   const rows = [...group.rows].sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting'))
   const quiet = rows.filter(isQuiet)
   const showQuiet = quietShown.has(group.repo)
   const active = rows.filter(r => !isQuiet(r))
   const waiting = rows.filter(r => r.state === 'waiting').length
-  const turn = active.filter(isTurn).length
-  const quietTurn = quiet.filter(isTurn).length
+  const turn = active.filter(isFreshTurn).length
   const quietButton = quiet.length
-    ? `<button class="quiet ${showQuiet ? 'open' : ''}" type="button" data-quiet="${esc(group.repo)}" aria-expanded="${showQuiet}">${ICON.chevron}${showQuiet ? `Hide ${quiet.length} quiet` : `${quiet.length} quiet${quietTurn ? ` · ${quietTurn} your turn` : ''}`}</button>` : ''
+    ? `<button class="quiet ${showQuiet ? 'open' : ''}" type="button" data-quiet="${esc(group.repo)}" aria-expanded="${showQuiet}">${ICON.chevron}${showQuiet ? `Hide ${quiet.length} quiet` : `${quiet.length} quiet`}</button>` : ''
   return `<section class="card ${waiting ? 'has-waiting' : ''}">
     <div class="card-head">
       <h2>${esc(base(group.repo))}</h2>
@@ -277,18 +285,23 @@ function cardHtml(group) {
     ${active.map(r => rowHtml(r, sectionOf(r, group.cpm), group.repo)).join('')}
     ${quietButton}
     ${showQuiet ? quiet.map(r => rowHtml(r, sectionOf(r, group.cpm), group.repo)).join('') : ''}
+    ${cardSections(group, [...active, ...(showQuiet ? quiet : [])])}
   </section>`
 }
 
 /** The pids of the rows that are quiet now, as a key the tick compares with the last drawn one. */
-const quietKey = () => snap.groups.flatMap(g => g.rows).filter(isQuiet).map(r => r.pid).join(',')
+// The rows folded as quiet and the rows whose turn is fresh; a change in either redraws the page.
+const quietKey = () => {
+  const rows = snap.groups.flatMap(g => g.rows)
+  return `${rows.filter(isQuiet).map(r => r.pid)}|${rows.filter(isFreshTurn).map(r => r.pid)}`
+}
 let quietDrawn = ''
 
 /** The page header: the live, waiting and your-turn counts (your-turn rows folded as quiet left out), the switch and the connection. */
 function headerHtml() {
   const rows = snap.groups.flatMap(g => g.rows)
   const waiting = rows.filter(r => r.state === 'waiting').length
-  const turn = rows.filter(r => isTurn(r) && !isQuiet(r)).length
+  const turn = rows.filter(isFreshTurn).length
   const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
   const running = snap.monitor === 'running'
   return `<header><h1>Sessions</h1>${running ? `<span class="summary">${rows.length} live · ${waiting} waiting${turn ? ` · ${turn} your turn` : ''}</span>` : ''}
