@@ -212,7 +212,7 @@ function rowHtml(row, section, repo) {
     <button class="icon focus" type="button" data-focus="${row.pid}" title="Raise this session's terminal tab" aria-label="Raise ${esc(row.title)} in its terminal">${ICON.terminal}</button>
     ${row.activity.tool ? `<div class="doing" title="${esc(row.activity.tool)}">${esc(row.activity.tool)}</div>` : ''}
     ${chips ? `<div class="chips">${chips}</div>` : ''}
-    <dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
+    ${fields.length ? `<dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>` : ''}
     ${failure ? `<div class="error" role="alert">${esc(failure)}</div>` : ''}
   </div>`
 }

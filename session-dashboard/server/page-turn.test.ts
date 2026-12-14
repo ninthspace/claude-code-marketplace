@@ -193,3 +193,11 @@ test('control: with no row of the checkout open, the card draws no cpm section',
   p.run('open.add(21)')
   assert.ok((p.run('cardHtml(snap.groups[0])') as string).includes('<div class="cpm">'))
 })
+
+test('an open row with no detail fields draws no detail list, so it is no taller than a closed one', async () => {
+  const bare = row(31, 'bare', { state: 'idle', subagents: 0, cwd: '/repo', lastActive: NOW - MIN })
+  const p = await page({ monitor: 'running', groups: [group([bare])] })
+  p.run('open.add(31)')
+  assert.ok(!(p.run(`rowHtml(${JSON.stringify(bare)}, undefined, '/repo')`) as string).includes('class="detail"'))
+  assert.ok((p.run(`rowHtml(${JSON.stringify({ ...bare, cwd: '/repo/sub' })}, undefined, '/repo')`) as string).includes('<dt>Folder</dt>'))
+})
