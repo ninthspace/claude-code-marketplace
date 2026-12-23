@@ -2,7 +2,7 @@
 
 ## `docs/` holds this repository's planning history
 
-CPM and DPM were withdrawn from this marketplace on 2026-10-08, and their source was removed. `docs/` was generated from DPM's database until then; it is now plain files in git. Nothing regenerates it and no commit guard checks it. The CPM-era corpus stays under `docs/cpm/`; cite it by that path. Both plugins' source is in git history before the withdrawal commit.
+`docs/` is plain files in git: nothing regenerates it and no commit guard checks it. It includes specs and epics for CPM and DPM, two plugins this marketplace no longer ships. The CPM-era corpus is under `docs/cpm/`; cite it by that path. Both plugins' source is in git history before commit 4de66513.
 
 ## A push to main updates this machine's plugin installs
 
@@ -12,13 +12,13 @@ CPM and DPM were withdrawn from this marketplace on 2026-10-08, and their source
 ln -sf "$(git rev-parse --show-toplevel)/bin/pre-push" .git/hooks/pre-push
 ```
 
-## Critical: Source vs. Cache Paths
+## Source and cache paths
 
 This repository contains the source code for multiple plugins: `cpm-next`, `cpm-next-models`, `cpm-next-progress`, `plugin-sync`, `noteplan`, `php-lsp`, `js-simplifier`, `filament-mockup`, `whats-next`, `generated-files`, `weather`, `commit`, `session-dashboard`.
 
-**NEVER read or write files in the plugin cache directory** (`~/.claude/plugins/cache/ninthspace-marketplace/`). That directory contains installed copies of plugins and is overwritten on updates. Changes made there are lost and not tracked by git.
+The installed copies of these plugins are in `~/.claude/plugins/cache/ninthspace-marketplace/`. Updates overwrite that directory and git does not track it, so an edit there is lost. For development work (skill files, mod hooks, test suites, agent definitions and any other plugin source), read and write the source files in this repository, not the cached copies. A running skill reading its own SKILL.md from the cache is normal.
 
-**ALWAYS use the source files in this repository.** Each plugin has its own top-level directory:
+Each plugin has its own top-level directory:
 
 | Plugin | Source directory |
 |--------|----------------|
@@ -46,10 +46,6 @@ Common source locations (using cpm-next and its mods as examples — the same pa
 | Mod tests | `cpm-next-models/hooks/*.test.ts` | `~/.claude/plugins/cache/.../hooks/` |
 
 When a skill file references relative paths (e.g. `../../agents/roster.yaml`), translate that to the equivalent path under the plugin's source directory in this repo.
-
-If you catch yourself reading from or writing to `~/.claude/plugins/cache/`, **stop and redirect to the repo source**.
-
-**Exception**: When a skill is actively running (e.g. `/cpm-next:plan`, `/cpm-next:do`), it reads its own SKILL.md instructions from the cache — that's normal runtime behaviour. The rule above applies to **development work**: editing skill files, mod hooks, test suites, agent definitions, or any other plugin source code.
 
 ## A SKILL.md is not a change log
 
