@@ -213,6 +213,17 @@ test('the note for the model names the tool, the link and the writes', () => {
   expect(big).not.toContain('"doc_id":"r0"')
 })
 
+test('every note that asks for writes says how to make them without the ArtifactData tool', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ op: 'set' as const, collection: 'items', doc_id: `r${i}`, data: {}, if_version: 1 }))
+  const big = { ...DRIFT, writes: many }
+
+  for (const note of [modelNote([DRIFT]), modelNote([big]), turnEndNote([DRIFT]).text, turnEndNote([big]).text]) {
+    expect(note).toContain('if there is no ArtifactData tool, use mcp__claude-artifacts__db_write')
+    expect(note).toContain('path "<collection>/<doc_id>"')
+    expect(note).toContain('if_version becomes ifVersion')
+  }
+})
+
 test('the prompt at a turn\'s end names the rows, and carries the writes as context', () => {
   const note = turnEndNote([DRIFT])
 
@@ -254,6 +265,8 @@ test('the publish prompt names the page, the icon and the database rules', () =>
   expect(note).toContain('Publish the progress tracker page /repo/.claude/cpm-next-progress/01-build-order.html with the Artifact tool')
   expect(note).toContain('icon "checklist"')
   expect(note).toContain('{"db":{"rules":[{"path":"","read":"view","write":"admin"}]}}')
+  expect(note).toContain('If there is no Artifact tool, use mcp__claude-artifacts__publish_files')
+  expect(note).toContain('mcp__claude-artifacts__declare_capabilities')
 })
 
 test('the republish prompt sends the page to the existing link and keeps its icon and capabilities', () => {
@@ -262,6 +275,8 @@ test('the republish prompt sends the page to the existing link and keeps its ico
   expect(note).toContain('url https://claude.ai/artifact/abc')
   expect(note).toContain('leaving out icon and capabilities')
   expect(note).not.toContain('"db"')
+  expect(note).toContain('If there is no Artifact tool, use mcp__claude-artifacts__publish_files')
+  expect(note).toContain('base_version')
 })
 
 test('the pending file holds the writes in batches of at most 50', () => {

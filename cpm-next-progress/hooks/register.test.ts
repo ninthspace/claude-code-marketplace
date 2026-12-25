@@ -515,6 +515,56 @@ test('control: a republish over rows and meta that already hold every new field 
   expect(w.toasts).toEqual([])
 })
 
+const SERVER = 'mcp__claude-artifacts__'
+const PAGE = `${ROOT}/.claude/cpm-next-progress/01-build-order.html`
+const SERVER_RESULT = { result: '', text: '{"slug":"c29f8628-b5fd-4109-b10b-ef08c69ffe21","url":"https://claude.ai/artifact/abc","version":"1-a"}' }
+const linkIn = (w: ReturnType<typeof world>) => (JSON.parse(w.files.get(ORDER)?.text ?? '{}') as { artifact?: string }).artifact
+const viaServer = ($: Parameters<typeof call>[0], tool: string, input: Record<string, unknown>) => call($, { tool: `${SERVER}${tool}`, ...input } as never) as Promise<{ context?: string[] }>
+
+for (const slug of ['c29f8628-b5fd-4109-b10b-ef08c69ffe21', 'https://claude.ai/artifact/abc']) {
+  test(`a page published through the server has its link saved once its database is declared, by ${slug}`, async ($, on) => {
+    const w = world(on)
+    w.state.toolResult = SERVER_RESULT
+    const publish = await viaServer($, 'publish_files', { files: [{ as: 'index.html', path: PAGE }], title: 'T' })
+    expect(publish.context ?? []).toEqual([])
+    expect(linkIn(w)).toBe(undefined)
+    expect(w.state.artifactReads).toBe(0)
+
+    const declared = await viaServer($, 'declare_capabilities', { slug, capabilities: {} })
+    expect(linkIn(w)).toBe('https://claude.ai/artifact/abc')
+    expect((declared.context ?? []).join(' ')).toContain('Saved the tracker link')
+    expect((declared.context ?? []).join(' ')).toContain('Progress tracker out of date')
+  })
+}
+
+test('a failed declaration, or one for another page, saves no link', async ($, on) => {
+  const w = world(on)
+  w.state.toolResult = SERVER_RESULT
+  await viaServer($, 'publish_files', { files: [{ as: 'index.html', path: PAGE }], title: 'T' })
+  await viaServer($, 'declare_capabilities', { slug: 'another', capabilities: {} })
+  w.state.toolResult = { result: '', text: 'conflict', isError: true }
+  await viaServer($, 'declare_capabilities', { slug: 'https://claude.ai/artifact/abc', capabilities: {} })
+  expect(linkIn(w)).toBe(undefined)
+})
+
+test('a republish through the server checks the rows at once', async ($, on) => {
+  const w = world(on, 5)
+  await published($, w)
+  w.stripNewFields()
+  w.state.toolResult = SERVER_RESULT
+  const result = await viaServer($, 'publish_files', { slug: 'c29f8628-b5fd-4109-b10b-ef08c69ffe21', files: [{ as: 'index.html', path: PAGE }] })
+  expect((result.context ?? []).join(' ')).toMatch(/Writes: \[/)
+})
+
+test('a page that is not a tracker, published through the server, is left alone', async ($, on) => {
+  const w = world(on)
+  w.state.toolResult = SERVER_RESULT
+  await viaServer($, 'publish_files', { files: [{ as: 'index.html', path: `${ROOT}/other.html` }], title: 'T' })
+  const result = await viaServer($, 'declare_capabilities', { slug: 'https://claude.ai/artifact/abc', capabilities: {} })
+  expect(result.context ?? []).toEqual([])
+  expect(linkIn(w)).toBe(undefined)
+})
+
 test('preparing an existing tracker says its rows are brought up to date after the republish', async ($, on) => {
   const w = world(on)
   on('clock.after', () => ({ value: undefined }) as never)

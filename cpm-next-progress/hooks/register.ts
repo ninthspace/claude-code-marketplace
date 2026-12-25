@@ -539,6 +539,28 @@ async function saveOverview($: EngineInterface, filePath: string, resultText: st
   return ['Saved the progress overview link.', ...(drift === undefined ? [] : [modelNote([drift])])].join(' ')
 }
 
+/** A page published through the `claude-artifacts` server whose database is not declared yet. */
+type Undeclared = { filePath: string; text: string }
+/** New pages waiting for their database, by the slug and by the link the server gave each. */
+const undeclared = new Map<string, Undeclared>()
+
+/** The tracker or overview page among the files of a `publish_files` call. */
+function publishedPage(files: unknown): string | undefined {
+  if (!Array.isArray(files)) return undefined
+  const path = (files as { as?: unknown; path?: unknown }[]).find(f => f?.as === 'index.html')?.path
+
+  return typeof path === 'string' && (PAGE_FILE.test(path) || OVERVIEW_FILE.test(path)) ? path : undefined
+}
+
+/** Saves a published page's link, and adds the note for its rows to the result of the call that published it. */
+async function withSavedLink<R extends { context?: readonly string[] }>($: EngineInterface, result: R, filePath: unknown, text: string): Promise<R> {
+  const note = await savePublished($, filePath, text).catch(() => null)
+  if (note === null) return result
+  $.ui.toast(note.split('. ')[0] ?? note)
+
+  return { ...result, context: [...(result.context ?? []), note] }
+}
+
 let nudges = 0
 // The writes for the prompt on its way in; the prompt.submit hook attaches them where the person does not see them.
 let nudgeContext: string | null = null
@@ -661,11 +683,31 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Artifact' }, async ($, e, next) => {
     const result = await next(e)
     if (result.deny !== undefined || result.isError === true || (e.action ?? 'publish') !== 'publish' || e.asset === true) return result
-    const note = await savePublished($, e.file_path, result.text ?? '').catch(() => null)
-    if (note === null) return result
-    $.ui.toast(note.split('. ')[0] ?? note)
 
-    return { ...result, context: [...(result.context ?? []), note] }
+    return withSavedLink($, result, e.file_path, result.text ?? '')
+  })
+
+  // The same through the `claude-artifacts` server, which a session may have in place of the Artifact tool.
+  // Its publish cannot declare the database, and a read of a page without one can look like a deleted
+  // page, so a new page's link is saved only once `declare_capabilities` has run. A republish keeps its own.
+  on('tool.call', { tool: 'mcp__claude-artifacts__publish_files' }, async ($, e, next) => {
+    const result = await next(e)
+    const { files, slug } = e as { files?: unknown; slug?: unknown }
+    const filePath = publishedPage(files)
+    if (filePath === undefined || result.deny !== undefined || result.isError === true) return result
+    const text = result.text ?? ''
+    if (slug !== undefined) return withSavedLink($, result, filePath, text)
+    for (const key of [/"slug":"([^"]+)"/.exec(text)?.[1], artifactUrlIn(text)]) if (key !== undefined) undeclared.set(key, { filePath, text })
+
+    return result
+  })
+  on('tool.call', { tool: 'mcp__claude-artifacts__declare_capabilities' }, async ($, e, next) => {
+    const result = await next(e)
+    const page = undeclared.get(String((e as { slug?: unknown }).slug))
+    if (page === undefined || result.deny !== undefined || result.isError === true) return result
+    for (const [key, value] of undeclared) if (value.filePath === page.filePath) undeclared.delete(key)
+
+    return withSavedLink($, result, page.filePath, page.text)
   })
 
   // The model each loop is answered by: the one it asked for while the step runs, then the one that answered.
