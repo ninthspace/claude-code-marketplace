@@ -1,6 +1,6 @@
 # Session dashboard
 
-A local web server, started at login, that serves one page: a board of every live Claude Code session, each in the column of its state, updated in real time. The terminal icon on a session's card raises its terminal tab through claude-monitor.
+A local web server, started at login, that serves one page: a board of every live Claude Code session, each in the column of its state, updated in real time. The terminal icon on a card raises the session's terminal tab through claude-monitor.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ Clicking a card's title opens its details (**All details** opens every card): th
 
 ### Stories that wait on you
 
-Below the sessions in Needs you, a dashed card stands for each cpm-next story that waits on you or is blocked in a repository with a live session, with its repository, reference, title and reason, and for each decision that belongs to no listed story. A decision that names a listed story is on that story's card. The same story in several worktrees is one card, which names its branches when one of the checkouts in use does not hold it. A repository shows three, with the rest behind **Show more**. The page header counts these stories apart from the sessions, and the browser tab's title counts only the sessions that need you.
+Below the sessions in Needs you, a dashed card stands for each cpm-next story that waits on you or is blocked in a repository with a live session, with its repository, reference, title and reason, and for each decision that belongs to no listed story. A decision that names a listed story is on that story's card. The same story in several worktrees is one card, which names its branches when one of the checkouts in use does not hold it. A repository shows three, with the rest behind **Show more**. The terminal icon on a story's card raises a session in a checkout that holds the story, of several the one active last; its tooltip names the session. The page header counts these stories apart from the sessions, and the browser tab's title counts only the sessions that need you.
 
 ### Wide and narrow
 

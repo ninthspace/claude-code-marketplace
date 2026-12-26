@@ -127,6 +127,68 @@ test('cards sort by repository, then reference as numbers, then those with no tw
   assert.deepEqual(page.column('needs').stories.map(s => s.title), ['d', 'a3', 'a10', 'b', 'c', 'z', 'y', 'x', ''])
 })
 
+// --- The terminal button ----------------------------------------------------------------------------------------
+
+/** A page that records what it asks the server to raise, answering with `answer.status`. */
+async function raising(snap: unknown, answer = { status: 200 }) {
+  const asked: string[] = []
+  const page = await openPage({ snap, fetch: async url => { asked.push(url); return { ok: answer.status === 200, status: answer.status } } })
+  const stories = () => page.column('needs').stories
+  return { page, asked, stories, raise: (title: string) => page.click('raise', stories().find(s => s.title === title)!.raise) }
+}
+
+test('every story card has the terminal button beside its repository, which raises the session active last of those in a checkout that holds the story', async () => {
+  const cpm = [
+    section([story(PAY, 1, 'Both'), story(PAY, 2, 'Main only', { kind: 'blocked' })], { decisions: ['Pick a colour'] }),
+    section([story(PAY, 1, 'Both'), story(PAY, 3, 'Tree only')], { checkout: '/trees/api-2', branch: 'topic' }),
+  ]
+  const rows = [
+    row(1, { lastActive: NOW - 5 * MIN }),
+    row(2, { lastActive: NOW - 3 * MIN, title: 'The "main" one' }),
+    row(3, { lastActive: NOW - 4 * MIN }),
+    row(4, { lastActive: NOW - 2 * MIN, checkout: '/trees/api-2' }),
+    row(5, { lastActive: NOW - MIN, checkout: '/trees/none' }),
+  ]
+  const { page, asked, stories, raise } = await raising(snapOf(group(rows, cpm)))
+  await page.click('more', '/work/api')
+  assert.equal(stories().length, 4)
+  for (const s of stories()) assert.match(s.html, /<div class="card-top">\s*<div class="place"><span class="repo">api<\/span><\/div>\s*<button class="icon"/)
+  assert.equal(new Set(stories().map(s => s.raise)).size, 4)
+  for (const title of ['Both', 'Main only', 'Tree only', '']) await raise(title)
+  assert.deepEqual(asked, ['/focus/4', '/focus/2', '/focus/4', '/focus/2'])
+  assert.equal(stories().find(s => s.title === 'Main only')!.tip, 'Raise the terminal tab of “The "main" one”')
+})
+
+test('a failed raise shows its message on the story card clicked alone, until one works or the session ends', async () => {
+  const snap = (...pids: number[]) => snapOf(group(pids.map(pid => row(pid, { lastActive: NOW - pid * MIN })), [section([story(PAY, 1, 'One'), story(PAY, 2, 'Two')])]))
+  const answer = { status: 409 }
+  const { page, stories, raise } = await raising(snap(1, 2), answer)
+  const errors = () => [...stories().map(s => s.error), page.card(2).part('error')]
+  const message = 'Could not raise this session: claude-monitor is not running'
+  await raise('Two')
+  assert.deepEqual(errors(), [undefined, message, undefined])
+  assert.equal(page.card(1).part('error'), undefined)
+  answer.status = 200
+  await raise('Two')
+  assert.deepEqual(errors(), [undefined, undefined, undefined])
+  answer.status = 409
+  await raise('One')
+  page.send(snap(1, 2))
+  assert.deepEqual(errors(), [message, undefined, undefined], 'kept while the session is live')
+  page.send(snap(2))
+  assert.deepEqual(errors(), [undefined, undefined, undefined])
+})
+
+test('keyboard focus on a story card\'s button stays on that button over a redraw', async () => {
+  const snap = snapOf(group([row(1)], [section([story(PAY, 1, 'One'), story(PAY, 2, 'Two')])]))
+  const { page, stories } = await raising(snap)
+  const key = stories()[1].raise
+  const tag = page.focusKeptOn('raise', key, () => page.send(snap))
+  assert.ok(tag, 'a control has keyboard focus after the redraw')
+  assert.deepEqual(stories().map(s => s.html.includes(tag)), [false, true])
+  assert.ok(!page.card(1).html.includes(tag))
+})
+
 // --- Escaping --------------------------------------------------------------------------------------------------------
 
 const ATTACK = '"><img src=x onerror=alert(1)>'

@@ -108,7 +108,7 @@
   .icon:hover { background: var(--hover); border-color: var(--line); color: var(--ink); }
   .icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .icon svg { width: 15px; height: 15px; }
-  /* A story's card: dashed, below the sessions of Needs you. */
+  /* A story's card: dashed, below the sessions of Needs you, with the button of a session that can take it on. */
   .story { border-width: 1.5px; border-style: dashed; }
   .story.blocked { --tone: var(--blocked); --tone-edge: var(--blocked-edge); }
   .kind { font-family: var(--mono); font-size: 11px; line-height: 16px; font-weight: 600; color: var(--tone); }
@@ -148,7 +148,7 @@ let connected = true
 let allDetails = false     // the header switch: every card's details shown
 const open = new Set()     // pids whose details are shown
 const moreShown = new Set() // repositories whose further story cards are shown
-const failures = new Map() // pid → focus error message
+const failures = new Map() // pid, or a story card's key → the pid that could not be raised and the message
 
 let now = Date.now() // the board's time, set once for each draw and tick, so no card falls between two columns
 /** Moves the board's time on; while the stream is down it stays at the time it was lost. */
@@ -242,7 +242,7 @@ function sessions() {
 
 function cardHtml({ row, repo, name, section }) {
   const isOpen = allDetails || open.has(row.pid)
-  const failure = failures.get(row.pid)
+  const failure = failures.get(row.pid)?.message
   const title = row.title || base(row.cwd)
   const say = sayOf(row)
   const time = phraseOf(row)
@@ -335,6 +335,13 @@ function compareStories(a, b) {
   return left[0] - right[0] || left[1] - right[1] || left[2] - right[2]
 }
 
+/** The session a story's button raises: of those in a checkout that holds the story, the one active last. */
+function sessionFor(held, rows) {
+  const holding = rows.filter(row => held.has(row.checkout))
+
+  return (holding.length ? holding : rows).toSorted((a, b) => (b.lastActive ?? 0) - (a.lastActive ?? 0) || a.pid - b.pid)[0]
+}
+
 /**
  * Each repository's story cards, by repository name. Checkouts holding the same story in the same
  * words give one card, which names its branches unless every checkout with a session holds it.
@@ -352,7 +359,12 @@ function storyCards() {
         cards.set(key, card)
       }
     }
-    const stories = [...cards.values()].map(card => ({ ...card, branches: rows.every(row => card.held.has(row.checkout)) ? [] : [...new Set(card.held.values())] }))
+    const stories = [...cards].map(([key, card]) => ({
+      ...card,
+      key: JSON.stringify([repo, key]),
+      session: sessionFor(card.held, rows),
+      branches: rows.every(row => card.held.has(row.checkout)) ? [] : [...new Set(card.held.values())],
+    }))
 
     return { repo, name: names.get(repo), stories: stories.sort(compareStories) }
   }).filter(r => r.stories.length > 0).sort((a, b) => (a.name < b.name ? -1 : 1))
@@ -360,12 +372,18 @@ function storyCards() {
 
 function storyHtml(story, name) {
   const kind = [story.kind === 'blocked' ? 'Blocked' : 'Needs you', story.ref].filter(Boolean).join(' · ')
+  const failure = failures.get(story.key)?.message
+  const session = story.session.title || base(story.session.cwd)
   return `<article class="card story ${story.kind === 'blocked' ? 'blocked' : ''}">
-    <div class="repo">${esc(name)}</div>
+    <div class="card-top">
+      <div class="place"><span class="repo">${esc(name)}</span></div>
+      <button class="icon" type="button" data-raise="${esc(story.key)}" title="Raise the terminal tab of “${esc(session)}”" aria-label="Raise ${esc(session)} in its terminal">${ICON.terminal}</button>
+    </div>
     <div class="kind">${esc(kind)}</div>
     ${story.title ? `<div class="story-title">${esc(story.title)}</div>` : ''}
     ${story.notes.map(note => `<div class="say note">${note.label ? `<b>${esc(note.label)}</b> · ` : ''}${esc(note.text)}</div>`).join('')}
     ${story.branches.length ? `<div class="tags">${story.branches.map(branch => `<span class="branch mono">${esc(branch)}</span>`).join('')}</div>` : ''}
+    ${failure ? `<div class="error" role="alert">${esc(failure)}</div>` : ''}
   </article>`
 }
 
@@ -501,7 +519,7 @@ function save() {
 function focusKey() {
   const el = document.activeElement
   if (!el || el === document.body) return undefined
-  for (const name of ['focus', 'toggle', 'more', 'fold']) if (el.dataset?.[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`
+  for (const name of ['focus', 'raise', 'toggle', 'more', 'fold']) if (el.dataset?.[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`
   return el.id ? `#${CSS.escape(el.id)}` : undefined
 }
 
@@ -523,7 +541,7 @@ function connect() {
     const pids = new Set(snap.groups.flatMap(g => g.rows.map(r => r.pid)))
     if (pids.size > 0) {
       for (const pid of open) if (!pids.has(pid)) open.delete(pid)
-      for (const pid of failures.keys()) if (!pids.has(pid)) failures.delete(pid)
+      for (const [key, { pid }] of failures) if (!pids.has(pid)) failures.delete(key)
     }
     draw()
   }
@@ -543,8 +561,9 @@ const FOCUS_ERRORS = {
   502: 'claude-monitor did not answer',
 }
 
-async function focus(pid) {
-  failures.delete(pid)
+/** Raises a session's tab. A failure is shown on the card whose `key` is given: a session's pid or a story's key. */
+async function focus(pid, key = pid) {
+  failures.delete(key)
   let message
   try {
     const res = await fetch(`/focus/${pid}`, { method: 'POST' })
@@ -552,15 +571,19 @@ async function focus(pid) {
   } catch {
     message = 'The dashboard server did not answer'
   }
-  if (message) failures.set(pid, `Could not raise this session: ${message}`)
+  if (message) failures.set(key, { pid, message: `Could not raise this session: ${message}` })
   draw()
 }
 
 const app = document.getElementById('app')
 app.addEventListener('click', e => {
-  const target = e.target.closest('[data-focus], [data-toggle], [data-more], [data-fold]')
+  const target = e.target.closest('[data-focus], [data-raise], [data-toggle], [data-more], [data-fold]')
   if (!target) return
   if (target.dataset.focus) return focus(Number(target.dataset.focus))
+  if (target.dataset.raise) {
+    const story = storyCards().flatMap(r => r.stories).find(s => s.key === target.dataset.raise)
+    return story && focus(story.session.pid, story.key)
+  }
   if (target.dataset.fold) {
     quietChoice[layout()] = !isQuietOpen()
     return draw()

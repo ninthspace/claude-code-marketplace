@@ -20,7 +20,7 @@ export const textOf = (html: string) => unescape(html.replace(/<svg.*?<\/svg>/gs
 
 export type Card = { html: string; pid: number; text: string; title: string; say: string; time: string; repo: string; part: (name: string) => string | undefined; fields: string[][] }
 export type Column = { key: string; heading: string; name: string; count: number; html: string; cards: Card[]; stories: Story[]; more: { repo: string; text: string }[] }
-export type Story = { html: string; text: string; repo: string; kind: string; title: string; notes: string[]; branches: string[] }
+export type Story = { html: string; text: string; repo: string; kind: string; title: string; notes: string[]; branches: string[]; raise: string; tip: string; error: string | undefined }
 
 function cardOf(html: string): Card {
   const part = (name: string) => {
@@ -34,8 +34,9 @@ function cardOf(html: string): Card {
 
 function storyOf(html: string): Story {
   const all = (name: string) => [...html.matchAll(new RegExp(`<(\\w+) class="(?:[^"]* )?${name}(?: [^"]*)?">(.*?)</\\1>`, 'gs'))].map(m => textOf(m[2]))
+  const attr = (name: string) => { const m = new RegExp(` data-${name}="([^"]*)"`).exec(html); return m ? unescape(m[1]) : undefined }
 
-  return { html, text: textOf(html), repo: all('repo')[0], kind: all('kind')[0], title: all('story-title')[0] ?? '', notes: all('note'), branches: all('branch') }
+  return { html, text: textOf(html), repo: all('repo')[0], kind: all('kind')[0], title: all('story-title')[0] ?? '', notes: all('note'), branches: all('branch'), raise: attr('raise') ?? '', tip: unescape(/<button class="icon"[^>]* title="([^"]*)"/.exec(html)?.[1] ?? ''), error: /<div class="error"[^>]*>(.*?)<\/div>/s.exec(html)?.[1] }
 }
 
 type Listener = (event: any) => unknown
@@ -64,7 +65,12 @@ export async function openPage(opts: PageOptions = {}) {
     body: {},
     activeElement: undefined as any,
     getElementById: () => app,
-    querySelector: () => null,
+    /** The first element an attribute or id selector finds, which records that it was given keyboard focus. */
+    querySelector(selector: string) {
+      const [, name, value] = /^\[([\w-]+)="(.*)"\]$/s.exec(selector) ?? [undefined, 'id', selector.slice(1)]
+      const tag = [...state.html.matchAll(/<\w+[^>]*>/g)].map(m => m[0]).find(t => unescape(new RegExp(` ${name}="([^"]*)"`).exec(t)?.[1] ?? '') === value)
+      return tag ? { focus: () => { state.focused = tag } } : null
+    },
     querySelectorAll(selector: string) {
       assert.equal(selector, '[data-time]', 'the harness knows this selector')
       return [...state.html.matchAll(/<span[^>]* data-time="(\d+)"[^>]*>/g)].map(m => ({
@@ -109,6 +115,14 @@ export async function openPage(opts: PageOptions = {}) {
       assert.ok(has, `the page has data-${name}="${value}"`)
       const target = { dataset: { [name]: String(value) }, closest: (selector: string) => (selector.includes(`[data-${name}]`) ? target : null) }
       for (const listener of listeners.get('click') ?? []) await listener({ target })
+    },
+    /** Puts keyboard focus on the element that has `data-{name}="{value}"`; gives the tag that has it after a redraw. */
+    focusKeptOn(name: string, value: string, redraw: () => void) {
+      document.activeElement = { dataset: { [name]: value } }
+      state.focused = undefined
+      redraw()
+      document.activeElement = undefined
+      return state.focused
     },
     async setAllDetails(checked: boolean) {
       assert.ok(state.html.includes('id="all-details"'), 'the page has the All details switch')
