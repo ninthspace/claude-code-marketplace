@@ -1,0 +1,106 @@
+[
+  {
+    "pid": 24026,
+    "sessionId": "value-1",
+    "cwd": "/Users/user/Work/git/repo-2",
+    "startedAt": 1798225520454,
+    "procStart": "value-3",
+    "version": "2.1.358",
+    "peerProtocol": 1,
+    "peerFeatures": [
+      "value-4",
+      "value-5",
+      "value-6",
+      "value-7",
+      "value-8"
+    ],
+    "kind": "interactive",
+    "entrypoint": "value-9",
+    "pidDomain": "value-10",
+    "asksForConvertedSkills": false,
+    "messagingSocketPath": "value-11",
+    "name": "value-12",
+    "nameSource": "value-13",
+    "nameSince": 1798234811223,
+    "status": "busy",
+    "updatedAt": 1798237546495,
+    "statusUpdatedAt": 1798237546495,
+    "sessionSince": 1798233141302,
+    "formerNames": [
+      {
+        "name": "value-14",
+        "until": 1798234811223,
+        "sessionId": "value-15"
+      },
+      {
+        "name": "value-16",
+        "until": 1798227178780,
+        "sessionId": "value-17"
+      },
+      {
+        "name": "value-18",
+        "until": 1798225742848,
+        "sessionId": "value-19"
+      }
+    ],
+    "bridgeSessionId": "value-20",
+    "promptedAt": 1798234810305
+  },
+  {
+    "pid": 34112,
+    "sessionId": "value-21",
+    "cwd": "/Users/user/Work/git/repo-2",
+    "startedAt": 1798225947562,
+    "procStart": "value-22",
+    "version": "2.1.358",
+    "peerProtocol": 1,
+    "peerFeatures": [
+      "value-4",
+      "value-5",
+      "value-6",
+      "value-7",
+      "value-8"
+    ],
+    "kind": "interactive",
+    "entrypoint": "value-9",
+    "pidDomain": "value-10",
+    "asksForConvertedSkills": true,
+    "messagingSocketPath": "value-23",
+    "name": "value-24",
+    "nameSource": "value-13",
+    "nameSince": 1798226341662,
+    "status": "idle",
+    "updatedAt": 1798227152217,
+    "statusUpdatedAt": 1798227152217,
+    "promptedAt": 1798226340864
+  },
+  {
+    "pid": 38549,
+    "sessionId": "value-25",
+    "cwd": "/Users/user/Work/git/repo-26",
+    "startedAt": 1798237548595,
+    "procStart": "value-27",
+    "version": "2.1.358",
+    "peerProtocol": 1,
+    "peerFeatures": [
+      "value-4",
+      "value-5",
+      "value-6",
+      "value-7",
+      "value-8"
+    ],
+    "kind": "interactive",
+    "entrypoint": "value-9",
+    "pidDomain": "value-10",
+    "asksForConvertedSkills": true,
+    "messagingSocketPath": "value-28",
+    "name": "value-29",
+    "nameSource": "value-13",
+    "nameSince": 1798237678974,
+    "status": "busy",
+    "updatedAt": 1798240839055,
+    "statusUpdatedAt": 1798240839055,
+    "promptedAt": 1798239017869,
+    "bridgeSessionId": "value-30"
+  }
+]

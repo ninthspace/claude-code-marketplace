@@ -1,15 +1,20 @@
 import { open, readdir, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { cutBefore, shapeReply } from './reply.ts'
+import type { Reply } from './reply.ts'
 
 /** Reads at most `length` bytes of `path` from `position`; fewer at the end of the file. */
 export type ChunkReader = (path: string, position: number, length: number) => Promise<Buffer>
 
 export type Activity = { command?: string; tool?: string; at?: string }
 
-export type ActivityResult = { activity: Activity; epic?: string; lastActive?: number }
+export type ActivityResult = { activity: Activity; epic?: string; lastActive?: number; reply?: Reply }
 
 /** What one transcript gives, read from its end. */
-type TranscriptScan = { command?: string; tool?: string; at?: string; epic?: string }
+type TranscriptScan = { command?: string; tool?: string; at?: string; epic?: string; reply?: Reply }
+
+/** Where the scan is in the current turn: `isRead` once its reply or its opening line is found. */
+type Turn = { isRead: boolean; hasCommandOutput: boolean }
 
 /** Reads go back from the end in chunks of this many bytes. */
 export const CHUNK = 256 * 1024
@@ -51,18 +56,20 @@ export function pruneActivityCache(paths: Set<string>): void {
 /**
  * What a session is doing: the latest typed slash command and epic-doc write from its transcript,
  * and the latest tool call from its live subagent whose transcript changed last, else from the
- * transcript. A missing, empty or unparseable transcript gives no activity.
+ * transcript; with `isOwnCall`, the transcript's own call whatever a subagent does. Its reply is the
+ * newest text of its current turn, never a subagent's. A missing, empty or unparseable transcript
+ * gives no activity.
  */
 export async function readActivity(
   transcriptPath: string,
   subagentDir: string,
-  opts: { read?: ChunkReader; seen?: Set<string> } = {},
+  opts: { read?: ChunkReader; seen?: Set<string>; isOwnCall?: boolean } = {},
 ): Promise<ActivityResult> {
   const read = opts.read ?? fileReader
-  const main = await scanFile(transcriptPath, read, opts.seen)
+  const main = await scanFile(transcriptPath, read, true, opts.seen)
   const sub = await liveSubagent(subagentDir)
-  const subScan = sub === undefined ? undefined : await scanFile(sub.path, read, opts.seen)
-  const fromSub = subScan?.scan.tool !== undefined
+  const subScan = sub === undefined ? undefined : await scanFile(sub.path, read, false, opts.seen)
+  const fromSub = !opts.isOwnCall && subScan?.scan.tool !== undefined
 
   const activity: Activity = {}
   if (main?.scan.command !== undefined) activity.command = main.scan.command
@@ -72,14 +79,18 @@ export async function readActivity(
 
   const result: ActivityResult = { activity }
   if (main?.scan.epic !== undefined) result.epic = main.scan.epic
+  if (main?.scan.reply !== undefined) result.reply = main.scan.reply
   const times = [main?.mtimeMs, subScan?.mtimeMs].filter((t): t is number => t !== undefined)
   if (times.length > 0) result.lastActive = Math.max(...times)
 
   return result
 }
 
-/** A transcript's scan, from the cache while its size and modification time are unchanged; undefined when it cannot be read. */
-async function scanFile(path: string, read: ChunkReader, seen?: Set<string>): Promise<{ mtimeMs: number; scan: TranscriptScan } | undefined> {
+/**
+ * A transcript's scan, from the cache while its size and modification time are unchanged; undefined when it
+ * cannot be read. `hasReply` says whether to look for a reply: not in a subagent's transcript.
+ */
+async function scanFile(path: string, read: ChunkReader, hasReply: boolean, seen?: Set<string>): Promise<{ mtimeMs: number; scan: TranscriptScan } | undefined> {
   let info
 
   try {
@@ -95,7 +106,7 @@ async function scanFile(path: string, read: ChunkReader, seen?: Set<string>): Pr
 
   let scan: TranscriptScan
   try {
-    scan = await scanBackwards(path, info.size, read)
+    scan = await scanBackwards(path, info.size, read, hasReply)
   } catch {
     return { mtimeMs: info.mtimeMs, scan: {} }
   }
@@ -106,11 +117,13 @@ async function scanFile(path: string, read: ChunkReader, seen?: Set<string>): Pr
 
 /**
  * Reads a transcript from its end in chunks of at most `CHUNK` bytes, holding one chunk and the
- * partial line before it, until it has the latest command, tool call and epic write or has read `CAP`.
+ * partial line before it, until it has the latest command, tool call and epic write and, with
+ * `hasReply`, the current turn's reply or the line that opened the turn, or has read `CAP`.
  * A line split across chunks is joined as bytes, so a multi-byte character split there survives.
  */
-async function scanBackwards(path: string, size: number, read: ChunkReader): Promise<TranscriptScan> {
+async function scanBackwards(path: string, size: number, read: ChunkReader, hasReply: boolean): Promise<TranscriptScan> {
   const scan: TranscriptScan = {}
+  const turn: Turn = { isRead: !hasReply, hasCommandOutput: false }
   let position = size
   let carry = Buffer.alloc(0)
   let total = 0
@@ -145,8 +158,8 @@ async function scanBackwards(path: string, size: number, read: ChunkReader): Pro
       if (start === -1 && position > 0) break
       const line = bytes.subarray(start + 1, end)
       end = start === -1 ? 0 : start
-      if (line.length > 0) take(line.toString('utf8'), scan)
-      if (scan.command !== undefined && scan.tool !== undefined && scan.epic !== undefined) return scan
+      if (line.length > 0) take(line.toString('utf8'), scan, turn)
+      if (scan.command !== undefined && scan.tool !== undefined && scan.epic !== undefined && turn.isRead) return scan
     }
 
     carry = Buffer.from(bytes.subarray(0, end))
@@ -156,10 +169,63 @@ async function scanBackwards(path: string, size: number, read: ChunkReader): Pro
   return scan
 }
 
+/** What the scan reads of a transcript line. */
+type TranscriptLine = {
+  type?: unknown
+  subtype?: unknown
+  timestamp?: unknown
+  origin?: { kind?: unknown }
+  isMeta?: unknown
+  isCompactSummary?: unknown
+  isSidechain?: unknown
+  /** A `system` line's text. */
+  content?: unknown
+  message?: { content?: unknown }
+}
+
+const COMMAND = /^\s*<command-/
+const COMMAND_OUTPUT = /^\s*<local-command-stdout>/
+const SHELL_INPUT_OR_OUTPUT = /^\s*<bash-(?:input|stdout)>/
+
+/**
+ * Looks for the current turn's reply in one line, read newest first: the first assistant text met,
+ * unless a line that opened the turn is met before it. Tool results, `isMeta` lines, compaction
+ * summaries, `!` input and output, and a local command (`/model`) with its output open no turn. That
+ * output follows the command as a `user` line or as a `system` line, so it is met before it.
+ */
+function takeReply(line: TranscriptLine, scan: TranscriptScan, turn: Turn): void {
+  if (line.type === 'system' && line.subtype === 'local_command') {
+    // Some commands are `system` lines themselves; one takes the output met before it.
+    turn.hasCommandOutput = typeof line.content === 'string' && COMMAND_OUTPUT.test(line.content)
+    return
+  }
+
+  const content = line.message?.content
+  const blocks: { type?: unknown; text?: unknown }[] = Array.isArray(content) ? content.filter(block => block !== null && typeof block === 'object') : []
+  const texts = blocks.filter((block): block is { type: 'text'; text: string } => block.type === 'text' && typeof block.text === 'string')
+
+  if (line.type === 'assistant') {
+    const said = texts.findLast(block => block.text.trim() !== '')
+    if (said === undefined) return
+    const reply = shapeReply(said.text)
+    if (reply !== undefined) scan.reply = reply
+    turn.isRead = true
+    return
+  }
+
+  if (line.type !== 'user') return
+  const words = typeof content === 'string' ? content : texts[0]?.text ?? ''
+  const isCommandWithOutput = turn.hasCommandOutput && COMMAND.test(words)
+  turn.hasCommandOutput = COMMAND_OUTPUT.test(words)
+  if (line.isMeta === true || line.isCompactSummary === true || blocks.some(block => block.type === 'tool_result')) return
+  if (isCommandWithOutput || turn.hasCommandOutput || SHELL_INPUT_OR_OUTPUT.test(words)) return
+  turn.isRead = true
+}
+
 /** Fills whatever `scan` still lacks from one transcript line, read newest first. */
-function take(text: string, scan: TranscriptScan): void {
+function take(text: string, scan: TranscriptScan, turn: Turn): void {
   if (!text.includes('"type"')) return
-  let line: { type?: unknown; timestamp?: unknown; origin?: { kind?: unknown }; message?: { content?: unknown } }
+  let line: TranscriptLine
 
   try {
     line = JSON.parse(text)
@@ -167,6 +233,7 @@ function take(text: string, scan: TranscriptScan): void {
     return
   }
   if (line === null || typeof line !== 'object') return
+  if (!turn.isRead && line.isSidechain !== true) takeReply(line, scan, turn)
 
   const content = line.message?.content
 
@@ -202,6 +269,10 @@ function describe(name: string, input: Record<string, unknown>): string {
   if (name === 'Bash') return text('description') ?? (text('command') ?? '').slice(0, 60)
   if (name === 'Skill') return `Skill: ${text('skill') ?? ''}`
   if (name === 'Agent' || name === 'Task') return `Agent: ${text('description') ?? ''}`
+  if (name === 'AskUserQuestion') {
+    const question = Array.isArray(input.questions) ? input.questions[0]?.question : undefined
+    if (typeof question === 'string' && question.trim() !== '') return cutBefore(question)
+  }
   const target = text('file_path') ?? text('pattern')
 
   return target === undefined ? name : `${name} ${basename(target)}`

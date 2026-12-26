@@ -4,7 +4,8 @@ import { join, dirname } from 'node:path'
 import { readCpm, epicsFolder, pruneCache } from './cpm.ts'
 import type { CpmSection } from './cpm.ts'
 import { readActivity, findTranscript, pruneActivityCache } from './activity.ts'
-import type { Activity, ChunkReader } from './activity.ts'
+import type { Activity, ActivityResult, ChunkReader } from './activity.ts'
+import type { Reply } from './reply.ts'
 
 /** Runs a command with arguments and no shell, resolving with its standard output. */
 export type Runner = (command: string, args: string[], opts: { cwd: string }) => Promise<{ stdout: string }>
@@ -31,12 +32,16 @@ export type Row = {
   /** The top level of the checkout the session runs in, as git gives it: the key of its cpm section. */
   checkout: string
   branch?: string
-  /** What the session is doing now, from its transcript and its live subagent's. */
+  /** What the session is doing now, from its transcript and its live subagent's; a waiting session's own call. */
   activity: Activity
   /** The file stem of the epic doc the session last wrote. */
   epic?: string
   /** Milliseconds since the epoch: the newer modification time of its transcript and its live subagent's. */
   lastActive?: number
+  /** Milliseconds since the epoch: when the session entered its `state`, by Claude Code's session file. */
+  since?: number
+  /** What the session last said in its current turn, never a subagent's words. */
+  reply?: Reply
 }
 
 /** A repository's sessions, and one cpm section for each worktree they run in that has cpm-next docs. */
@@ -56,6 +61,12 @@ export const execRunner: Runner = (command, args, opts) =>
 /** The last good snapshot for each home, returned while `sessions.json` cannot be parsed. */
 const lastGood = new Map<string, Snapshot>()
 
+/** A `since` given to a row, with the session and state it was given for. */
+type Held = { sessionId: string; state: string; since: number }
+
+/** For each home, the last `since` given to each pid listed in its last snapshot. */
+const heldSince = new Map<string, Map<number, Held>>()
+
 /**
  * Every live session from claude-monitor's `sessions.json` under `home`, grouped by repository.
  * A missing file, or one whose `appPid` is not a live process, is stale and gives no groups.
@@ -67,6 +78,7 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
   try {
     text = await readFile(join(opts.home, '.claude', 'monitor', 'sessions.json'), 'utf8')
   } catch {
+    heldSince.delete(opts.home)
     return { monitor: 'not-running', groups: [] }
   }
 
@@ -79,7 +91,10 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
     return lastGood.get(opts.home) ?? { monitor: 'unreadable', groups: [] }
   }
 
-  if (!isAlive(data.appPid)) return { monitor: 'not-running', groups: [] }
+  if (!isAlive(data.appPid)) {
+    heldSince.delete(opts.home)
+    return { monitor: 'not-running', groups: [] }
+  }
 
   const sessions = (data.sessions as MonitorSession[]).filter(s => s !== null && typeof s === 'object' && Number.isInteger(s.pid) && typeof s.cwd === 'string')
   const transcripts = new Set<string>()
@@ -87,12 +102,15 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
     session: s,
     place: await locate(s.cwd, run),
     found: await sessionActivity(opts.home, s, opts.read, transcripts),
+    file: await readSessionFile(opts.home, s.pid),
   })))
   pruneActivityCache(transcripts)
+  const held = heldSince.get(opts.home)
+  const holding = new Map<number, Held>()
   const byRepo = new Map<string, Row[]>()
   const checkouts = new Map<string, Map<string, string | undefined>>()
 
-  for (const { session, place, found } of located) {
+  for (const { session, place, found, file } of located) {
     const row: Row = {
       pid: session.pid,
       sessionId: session.sessionId ?? '',
@@ -106,7 +124,11 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
     }
     if (found.epic !== undefined) row.epic = found.epic
     if (found.lastActive !== undefined) row.lastActive = found.lastActive
+    if (found.reply !== undefined) row.reply = found.reply
     if (place.branch !== undefined) row.branch = place.branch
+    const { since, hold } = sinceOf(row, file, held?.get(row.pid))
+    if (since !== undefined) row.since = since
+    if (hold !== undefined) holding.set(row.pid, hold)
     const rows = byRepo.get(place.repo) ?? []
     rows.push(row)
     byRepo.set(place.repo, rows)
@@ -122,6 +144,7 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
     cpm: await cpmSections(checkouts.get(repo) ?? new Map(), folders),
   })))).sort(compareGroups)
   pruneCache(folders)
+  heldSince.set(opts.home, holding)
   const result: Snapshot = { monitor: 'running', groups }
 
   lastGood.set(opts.home, result)
@@ -129,14 +152,45 @@ export async function snapshot(opts: { home: string; run?: Runner; read?: ChunkR
   return result
 }
 
+/** What the dashboard reads of `~/.claude/sessions/{pid}.json`, which Claude Code writes for each session. */
+type SessionFile = { sessionId: string; status?: unknown; statusUpdatedAt: number }
+
+/** A pid's session file; undefined when it is missing, not JSON, or has no session id or numeric `statusUpdatedAt`. */
+async function readSessionFile(home: string, pid: number): Promise<SessionFile | undefined> {
+  try {
+    const file = JSON.parse(await readFile(join(home, '.claude', 'sessions', `${pid}.json`), 'utf8'))
+    return typeof file?.sessionId === 'string' && typeof file.statusUpdatedAt === 'number' ? file : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * When a row entered its state, and what to hold for its pid. Claude Code writes its session file
+ * before claude-monitor writes `sessions.json`, so while the file's status is ahead of the row's
+ * state the row keeps the `since` last given for the same session and state. claude-monitor turns an
+ * idle session whose reply asked a question into a waiting one, and its file still says `idle`.
+ */
+function sinceOf(row: Row, file: SessionFile | undefined, held: Held | undefined): { since?: number; hold?: Held } {
+  const { sessionId, state } = row
+  const hold = held?.sessionId === sessionId && held.state === state ? held : undefined
+  if (file === undefined || file.sessionId !== sessionId) return { hold }
+
+  const isAgreed = file.status === state || (state === 'waiting' && row.waitingFor === 'question' && file.status === 'idle')
+  if (!isAgreed) return { since: hold?.since, hold }
+
+  return { since: file.statusUpdatedAt, hold: { sessionId, state, since: file.statusUpdatedAt } }
+}
+
 /** A session's activity from its transcript and its subagent store; none when it has no session id or transcript. */
-async function sessionActivity(home: string, session: MonitorSession, read: ChunkReader | undefined, seen: Set<string>) {
+async function sessionActivity(home: string, session: MonitorSession, read: ChunkReader | undefined, seen: Set<string>): Promise<ActivityResult> {
   const sessionId = session.sessionId
   if (typeof sessionId !== 'string' || !/^[\w-]+$/.test(sessionId)) return { activity: {} }
 
   const transcript = await findTranscript(home, session.cwd, sessionId)
   const subagents = join(home, '.claude', 'monitor', 'subagents', sessionId)
-  const options = read === undefined ? { seen } : { read, seen }
+  const isOwnCall = session.state === 'waiting'
+  const options = read === undefined ? { seen, isOwnCall } : { read, seen, isOwnCall }
 
   return await readActivity(transcript ?? join(home, '.claude', 'projects', '-', `${sessionId}.jsonl`), subagents, options)
 }

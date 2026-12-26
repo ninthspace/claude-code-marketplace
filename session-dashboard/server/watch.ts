@@ -65,8 +65,8 @@ const EPIC_DOC = /\.md$/
  * watch does not follow), filters their events by name, and every `backstopMs` compares the
  * modification times and sizes of the files that matter, so a change a watch missed is still sent.
  * The watched set is worked out again from each snapshot, so a session in a new repository brings
- * that repository's epic docs, build-order files and transcript into it. A backstop check runs no
- * external command: it compares the signature only.
+ * that repository's epic docs, build-order files, transcript and session file into it. A backstop
+ * check runs no external command: it compares the signature only.
  */
 export function createHub(opts: HubOptions): Hub {
   const clock = opts.clock ?? realClock
@@ -233,6 +233,7 @@ async function watchSet(home: string, snap: Snapshot): Promise<Map<string, Watch
       add(join(dirname(epics), 'specifications'), { match: BUILD_ORDER })
     }
     for (const row of group.rows) {
+      add(join(home, '.claude', 'sessions'), { names: new Set([`${row.pid}.json`]) })
       if (row.sessionId === '') continue
       const transcript = await findTranscript(home, row.cwd, row.sessionId)
       if (transcript !== undefined) {

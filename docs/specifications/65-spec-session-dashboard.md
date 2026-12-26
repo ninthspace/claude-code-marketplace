@@ -5,7 +5,8 @@
 **Amended**: 2026-12-14 — FR10, FR9, AD3: `install --from <checkout>` runs the server from a checkout (review 22)
 **Amended**: 2026-12-14 — Testing Strategy command, NFR1 measurement, FR4 stop and live-subagent rules, FR3 worktree sections, FR7 EPERM (review 22)
 **Amended**: 2026-12-14 — FR4 live-subagent windows (30 minutes on entry or transcript; 10 s after a stop), AD3 `install` writes the first `resolve.ts`, FR9 `status` names the running install (resolves 65-01 S3 and 65-03 S3 Pivot deferred)  
-**Amended**: 2026-12-14 — FR11 withdrawn: the stage pill and its stagekeeper reading are removed by spec 66 FR12 (the user's request)
+**Amended**: 2026-12-14 — FR11 withdrawn: the stage pill and its stagekeeper reading are removed by spec 66 FR12 (the user's request)  
+**Amended**: 2026-12-25 — FR1's grouping by repository and FR13 give way to the board of spec 67; FR4's stop rule gains the reply (67 NFR1); AD4 narrowed: the server reads `statusUpdatedAt` from `~/.claude/sessions/{pid}.json` (67 AD1)  
 
 ## Problem Summary
 

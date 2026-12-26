@@ -1,6 +1,6 @@
 # Session dashboard
 
-A local web server, started at login, that serves one page listing every live Claude Code session grouped by repository, with what each is doing, updated in real time. The terminal icon on a session raises its terminal tab through claude-monitor.
+A local web server, started at login, that serves one page: a board of every live Claude Code session, each in the column of its state, updated in real time. The terminal icon on a session's card raises its terminal tab through claude-monitor.
 
 ## Requirements
 
@@ -20,19 +20,32 @@ The page is served at `http://127.0.0.1:4777`, on this Mac only.
 
 ## What the page shows
 
-Each repository is a card, with one row per live session. A row's dot and chip say what the session needs from you:
+A board of four columns. Each live session is one card, in the column of its state:
 
-| Shown | Meaning |
-|---|---|
-| `your turn` (violet dot, and a chip for 10 minutes) | The session finished its turn and has no subagents running: it is waiting for your next prompt. The violet dot stays while it waits; the `your turn` chip shows only for the first 10 minutes after the turn ended. A session that has not had a turn yet, or whose subagents are still running, does not show either. |
-| `waiting` (orange chip and dot) | The session stopped on a permission prompt or a question claude-monitor recognises, with what it waits for after the `·`. |
-| `needs you` | The repository's cpm-next stories waiting on you, counted from its epic docs. It is about the repository, not the session. |
+| Column | Holds | The card's text |
+|---|---|---|
+| Needs you | A session stopped on a permission prompt or a question. | For a question, the end of the session's last reply. For a permission prompt, what it waits for and the tool call. |
+| Your turn | A session that finished its turn within the last 30 minutes and has no subagents running. | The start of its last reply. |
+| Working | A busy session, and an idle one whose subagents are still running. | What it is doing now. |
+| Quiet | An idle session whose turn ended more than 30 minutes ago, one that has not had a turn yet, or one whose state is not known. | The start of its last reply. |
 
-A busy session has a green dot, and any other a grey one. The card header and the page header count the `waiting` sessions and the `your turn` sessions whose chip shows. A session idle for more than 30 minutes is folded into the card's quiet line.
+Every card opens with its repository's name, then the branch. Under its text it shows the subagents running and a time. **The time is how long the session has been in its state**, not when it was last active: `waiting 3 min`, `finished 12 min ago`, `working 1 h 5 min`, `quiet 2 h`. Where the state's start is not known the time reads `active 5 min ago`, without a state. Within a column the longest in its state is at the top, so a card that has just arrived goes below the others and nothing moves while sessions work.
 
-Clicking a session's title opens its details (**All details** opens every row): the command it was started with, the epic it is building, and its folder when that differs from the repository the card names, as for a session in a worktree or a subdirectory. While any session in a checkout is open, the card shows that checkout's cpm-next section once, at its foot, under the checkout's branch: the stories that need you, are blocked or are being built, with the decisions waiting on you. Two sessions in one checkout share one section.
+The state is claude-monitor's. **Questions and subagents show only with claude-monitor's hooks installed**: without them a session that has asked a question, or whose subagents are still running, reads as one that finished its turn.
 
-The page header shows no stage: the stage pill and its reading of the stage tool were removed in 0.1.3.
+Clicking a card's title opens its details (**All details** opens every card): the command it was started with, the epic it is building, its folder when that differs from the repository's, and the cpm-next stories being built in its checkout.
+
+### Stories that wait on you
+
+Below the sessions in Needs you, a dashed card stands for each cpm-next story that waits on you or is blocked in a repository with a live session, with its repository, reference, title and reason, and for each decision that belongs to no listed story. A decision that names a listed story is on that story's card. The same story in several worktrees is one card, which names its branches when one of the checkouts in use does not hold it. A repository shows three, with the rest behind **Show more**. The page header counts these stories apart from the sessions, and the browser tab's title counts only the sessions that need you.
+
+### Wide and narrow
+
+From 900 px the columns stand side by side across the whole window; an empty one, or a folded Quiet, narrows to its heading, except Needs you, which keeps its width. In a narrower window, such as one beside a terminal, they stack with Needs you on top, the other empty ones are left out and Quiet is folded. Clicking Quiet's heading folds or opens it, remembered for each of the two layouts. An empty Needs you reads `Nothing needs you` while the page is connected.
+
+### When the board is stale
+
+If the page loses the server, a banner across the top says since when it has not been updating, the columns are dimmed, and no card or time moves until the connection is back.
 
 ## Commands
 

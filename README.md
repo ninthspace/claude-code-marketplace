@@ -470,11 +470,11 @@ A Claude Code mod (a plugin of function hooks). Shows the condition and temperat
 
 ### Session Dashboard
 
-**Every live Claude Code session on one local page, grouped by repository**
+**Every live Claude Code session on one local board, by what it needs from you**
 
-A local web server, started at login by a LaunchAgent, serving `http://127.0.0.1:4777`. Each repository is a card; each session shows its state, title, what it is doing now and, on request, its command, epic, folder and the cpm-next stories and decisions of its checkout. The page updates as sessions change. The terminal icon on a session raises its tab through claude-monitor. Sessions idle for more than 30 minutes fold into a "quiet" line. The current stagekeeper stage shows in the header when stagekeeper is installed.
+A local web server, started at login by a LaunchAgent, serving `http://127.0.0.1:4777`. Each session is a card in one of four columns, Needs you, Your turn, Working and Quiet, with how long it has been in that state and what it asks, last said or is doing; its command, epic and folder open on request. The cpm-next stories and decisions waiting on you are cards below the sessions in Needs you. In a narrow window the columns stack, and a banner says when the board has stopped updating. The terminal icon on a card raises its tab through claude-monitor.
 
-**Requires:** macOS, [claude-monitor](https://github.com/ninthspace/claude-monitor) running, and Node 24 or later. stagekeeper is optional.
+**Requires:** macOS, [claude-monitor](https://github.com/ninthspace/claude-monitor) running, and Node 24 or later. Questions and subagents show only with claude-monitor's hooks installed.
 
 **Quick Start:**
 ```bash

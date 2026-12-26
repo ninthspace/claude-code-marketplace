@@ -4,7 +4,8 @@
 **Source**: docs/discussions/31-discussion-do-findings-spec-65.md  
 **Amended**: 2026-12-14 — FR2's route, run, trigger and held reds; FR5's step-1 timing, subagent route and "design reference"; FR4's rejected kinds with no real sample; FR7's live set; FR9's two **Finishing** bullets; the order-dependent case is the fixture `docs/fixtures/66/imports.test.pre-revision.ts`, not blob `7c15068729eb`; NFR2's `do/SKILL.md` limit 400, split per story (review 23, the user's decisions)  
 **Amended**: 2026-12-14 — FR11: the session dashboard shows an idle session as your turn (the user's request: the dashboard gave no sign that this planning session waited on the user)  
-**Amended**: 2026-12-14 — FR11: no time on the chip, a `--turn` colour on chip and dot, which idle rows count, the quiet line's count; FR12: the stage pill and its stagekeeper reading removed; the Problem Summary's busy colour corrected (review 24, the user's decisions)
+**Amended**: 2026-12-14 — FR11: no time on the chip, a `--turn` colour on chip and dot, which idle rows count, the quiet line's count; FR12: the stage pill and its stagekeeper reading removed; the Problem Summary's busy colour corrected (review 24, the user's decisions)  
+**Amended**: 2026-12-25 — FR11's chip and card counts give way to the board's Your turn column (spec 67 FR1)  
 
 ## Problem Summary
 

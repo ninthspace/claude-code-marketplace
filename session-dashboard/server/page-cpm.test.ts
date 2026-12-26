@@ -11,8 +11,8 @@ const PAGE = new URL('../page/index.html', import.meta.url)
 async function organiseFromPage(): Promise<(section: unknown) => Record<string, any[]>> {
   const html = await readFile(PAGE, 'utf8')
   const start = html.indexOf('const DECISION')
-  const end = html.indexOf('function count(')
-  assert.ok(start > 0 && end > start, 'the page defines DECISION … organise before count')
+  const end = html.indexOf('function sectionOf(')
+  assert.ok(start > 0 && end > start, 'the page defines DECISION … organise before sectionOf')
   const context = vm.createContext({})
   vm.runInContext(`${html.slice(start, end)}\nthis.organise = organise`, context)
 

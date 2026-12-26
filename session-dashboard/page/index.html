@@ -11,15 +11,14 @@
     --panel: #ffffff;
     --ink: #1d1d1b;
     --muted: #66665f;
-    --faint: #9a9a94;
+    --faint: #73736c;
     --line: #e4e3de;
     --hover: #f0efea;
-    --waiting: #d9480f;
-    --waiting-bg: #fff3eb;
-    --busy: #2b8a3e;
-    --idle: #a5a5a0;
-    --turn: #7048e8;
-    --blocked: #c92a2a;
+    --waiting: #a8370b; --waiting-bg: #fff3eb; --waiting-edge: #f0b89a;
+    --turn: #5b32d6; --turn-bg: #f2eefe; --turn-edge: #cbbdf6;
+    --busy: #1f6a31; --busy-bg: #ecf6ee; --busy-edge: #b4d9bc;
+    --idle: #55554f; --idle-bg: #ecebe6; --idle-edge: #d5d4ce;
+    --blocked: #b42222; --blocked-edge: #ecaaaa;
     --accent: #1c64c8;
     --error-bg: #fff0f0;
     --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -28,23 +27,27 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #77766f;
-      --line: #33332f; --hover: #292927; --waiting: #ff8a4c; --waiting-bg: #35231a;
-      --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
-      --turn: #b197fc;
+      --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #8c8b84;
+      --line: #33332f; --hover: #292927; --accent: #6ea8ff; --error-bg: #3a1f1f; --blocked: #ff8080; --blocked-edge: #7a3a3a;
+      --waiting: #ff9a63; --waiting-bg: #35231a; --waiting-edge: #6b4128;
+      --turn: #b9a5fd; --turn-bg: #29233c; --turn-edge: #51457a;
+      --busy: #74cf88; --busy-bg: #1c2c20; --busy-edge: #35573d;
+      --idle: #b3b2ab; --idle-bg: #2a2a28; --idle-edge: #45453f;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #77766f;
-    --line: #33332f; --hover: #292927; --waiting: #ff8a4c; --waiting-bg: #35231a;
-    --busy: #5cc26f; --idle: #6e6e69; --blocked: #ff6b6b; --accent: #6ea8ff; --error-bg: #3a1f1f;
-    --turn: #b197fc;
+    --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a8a7a0; --faint: #8c8b84;
+    --line: #33332f; --hover: #292927; --accent: #6ea8ff; --error-bg: #3a1f1f; --blocked: #ff8080; --blocked-edge: #7a3a3a;
+    --waiting: #ff9a63; --waiting-bg: #35231a; --waiting-edge: #6b4128;
+    --turn: #b9a5fd; --turn-bg: #29233c; --turn-edge: #51457a;
+    --busy: #74cf88; --busy-bg: #1c2c20; --busy-edge: #35573d;
+    --idle: #b3b2ab; --idle-bg: #2a2a28; --idle-edge: #45453f;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/var(--line-h) var(--sans); }
   button { font: inherit; color: inherit; }
 
-  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  main { padding: 16px; }
 
   /* Page header: one line of items centred on a shared axis. */
   header { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; min-height: 28px; }
@@ -63,83 +66,63 @@
   .banner p { margin: 0; color: var(--muted); }
   a { color: var(--accent); }
 
-  /* Cards wrap: as many 360 px-or-wider columns as fit. */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 14px; align-items: start; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
-  .card.has-waiting { border-color: var(--waiting); }
-  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px;
-    padding: 9px 12px; border-bottom: 1px solid var(--line); }
-  .card-head h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
-  .card-head .path { grid-column: 1; font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--faint);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card-head .count { grid-row: 1; grid-column: 2; align-self: start; font-size: 12px; line-height: 20px; color: var(--muted); text-align: right; white-space: nowrap; }
-  .card-head .path { grid-column: 1 / 3; }
-  .card-head .count .w { color: var(--waiting); font-weight: 600; }
-  .card-head .count .t { color: var(--turn); font-weight: 600; }
+  /* The board: a column for each state, side by side, or stacked in a narrow window. Each column gives its cards their tone. */
+  .board { display: flex; align-items: flex-start; gap: 12px; }
+  .col { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .col.quiet { flex-grow: .7; }
+  .col.slim { flex: 0 0 120px; }
+  .board.narrow { flex-direction: column; align-items: stretch; gap: 16px; }
+  .board.narrow .col { flex: none; }
+  .board.stale { opacity: .45; }
+  .stale-banner { margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; font-weight: 600; text-align: center; color: var(--blocked);
+    background: var(--error-bg); border: 1px solid var(--blocked-edge); }
+  .nothing { padding: 4px 12px; color: var(--muted); }
+  .needs { --tone: var(--waiting); --tone-bg: var(--waiting-bg); --tone-edge: var(--waiting-edge); }
+  .turn { --tone: var(--turn); --tone-bg: var(--turn-bg); --tone-edge: var(--turn-edge); }
+  .work { --tone: var(--busy); --tone-bg: var(--busy-bg); --tone-edge: var(--busy-edge); }
+  .quiet { --tone: var(--idle); --tone-bg: var(--idle-bg); --tone-edge: var(--idle-edge); }
+  .col-head { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 8px;
+    font-size: 13px; line-height: 20px; font-weight: 600; color: var(--tone); background: var(--tone-bg); }
+  .fold { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: calc(100% + 24px); margin: -8px -12px; padding: 8px 12px;
+    border: 0; border-radius: 8px; background: none; font-weight: 600; text-align: left; cursor: pointer; }
+  .fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fold svg { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+  .fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .col-head .count { font-variant-numeric: tabular-nums; }
 
-  /* A row: dot, title, time, terminal button, details toggle, all on the title line's 20 px axis. */
-  .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 24px; column-gap: 8px; align-items: start;
-    padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--line); }
-  .row.waiting { background: var(--waiting-bg); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--idle); }
-  .dot.waiting { background: var(--waiting); box-shadow: 0 0 0 3px color-mix(in srgb, var(--waiting) 25%, transparent); }
-  .dot.busy { background: var(--busy); }
-  .dot.turn { background: var(--turn); }
-  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; min-height: var(--line-h);
-    padding: 0; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
-  .title:hover .name { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  /* A session's card: repository, branch and terminal button, title, what it says, its time, then its details. */
+  .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; padding: 10px 12px;
+    background: var(--panel); border: 1px solid var(--tone-edge); border-radius: 10px; overflow-wrap: anywhere; }
+  /* Every card opens with its repository, then its branch. */
+  .card-top { display: flex; align-items: flex-start; gap: 8px; }
+  .place { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 11px; color: var(--muted); }
+  .repo { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--ink); }
+  .title { min-width: 0; padding: 0; border: 0; background: none; text-align: left; font-weight: 500; cursor: pointer; border-radius: 4px; }
+  .title:hover { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
   .title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .title .name { font-weight: 600; overflow-wrap: anywhere; }
-  .doing { grid-column: 2 / -1; min-width: 0; margin-top: 1px; font-size: 12.5px; line-height: 18px; color: var(--muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row.open .doing { white-space: normal; overflow-wrap: anywhere; }
-  .chips { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .chip { display: inline-block; padding: 0 5px; font-family: var(--mono); font-size: 11px;
-    line-height: 16px; font-weight: 400; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; }
-  .chip.wait { font-family: var(--sans); font-weight: 600; color: var(--waiting); border-color: color-mix(in srgb, var(--waiting) 40%, transparent); }
-  .chip.turn { font-family: var(--sans); font-weight: 600; color: var(--turn); border-color: color-mix(in srgb, var(--turn) 40%, transparent); }
-  .ago { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  .icon { width: 24px; height: 24px; margin-top: -2px; display: grid; place-items: center; padding: 0; border: 1px solid transparent;
+  .say { font-size: 12.5px; line-height: 18px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+  .time { font-weight: 600; color: var(--tone); font-variant-numeric: tabular-nums; }
+  .icon { flex: none; width: 32px; height: 32px; margin: -4px -6px -4px 0; display: grid; place-items: center; padding: 0; border: 1px solid transparent;
     border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
   .icon:hover { background: var(--hover); border-color: var(--line); color: var(--ink); }
   .icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .icon svg { width: 15px; height: 15px; }
-
-  /* Details: label and value columns, starting under the title. */
-  .detail { grid-column: 2 / -1; display: none; grid-template-columns: 60px minmax(0, 1fr); gap: 2px 8px; margin: 6px 0 0;
-    font-size: 12.5px; line-height: 18px; }
-  .row.open .detail { display: grid; }
+  /* A story's card: dashed, below the sessions of Needs you. */
+  .story { border-width: 1.5px; border-style: dashed; }
+  .story.blocked { --tone: var(--blocked); --tone-edge: var(--blocked-edge); }
+  .kind { font-family: var(--mono); font-size: 11px; line-height: 16px; font-weight: 600; color: var(--tone); }
+  .story-title { font-weight: 500; }
+  .note b { font-weight: 600; color: var(--ink); }
+  .more { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 12px; line-height: 18px; color: var(--muted); cursor: pointer; }
+  .more:hover { background: var(--hover); color: var(--ink); }
+  .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .detail { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; margin: 2px 0 0; padding-top: 8px;
+    border-top: 1px dashed var(--line); font-size: 12px; line-height: 18px; }
   .detail dt { color: var(--faint); font-size: 11.5px; }
-  .detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-  .detail code, .mono { font-family: var(--mono); font-size: 11.5px; }
-  .error { grid-column: 2 / -1; margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--blocked); background: var(--error-bg);
-    border-radius: 6px; padding: 4px 8px; }
-
-  .quiet { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line);
-    background: none; font-size: 12px; color: var(--muted); cursor: pointer; text-align: left; }
-  .quiet:hover { background: var(--hover); }
-  .quiet svg { width: 12px; height: 12px; transition: transform .15s; }
-  .quiet.open svg { transform: rotate(90deg); }
-
-  /* cpm-next: kind, reference and title in fixed columns so titles line up. */
-  .cpm { grid-column: 2 / -1; display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 18px; }
-  /* The card holds one cpm section per checkout, shown while any of that checkout's rows is open. */
-  .card > .cpm { display: block; margin: 0; padding: 8px 12px 10px 30px; border-top: 0; border-bottom: 1px solid var(--line); }
-  .chip.need { font-family: var(--sans); font-weight: 600; color: var(--waiting); border-color: color-mix(in srgb, var(--waiting) 40%, transparent); }
-  .chip.block { font-family: var(--sans); font-weight: 600; color: var(--blocked); border-color: color-mix(in srgb, var(--blocked) 40%, transparent); }
-  .cpm h3 { margin: 0 0 4px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; color: var(--faint); text-transform: uppercase; }
-  .cpm h3 .mono { text-transform: none; letter-spacing: 0; }
-  .items { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; }
-  .items li { display: contents; }
-  .items li.group { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 10.5px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-  .items .group:first-child { margin-top: 0; }
-  .group.needs { color: var(--waiting); }
-  .group.blocked { color: var(--blocked); }
-  .group.building { color: var(--busy); }
-  .ref { color: var(--muted); }
-  .body { min-width: 0; overflow-wrap: anywhere; }
-  .note { display: block; color: var(--muted); }
-  .note b, .body > b.label { font-size: 11px; font-weight: 600; color: var(--ink); }
+  .detail dd { margin: 0; min-width: 0; }
+  .mono { font-family: var(--mono); font-size: 11.5px; }
+  .error { font-size: 12px; line-height: 18px; color: var(--blocked); background: var(--error-bg); border-radius: 6px; padding: 4px 8px; }
 
   @media (max-width: 520px) {
     main { padding: 12px 16px; }
@@ -153,6 +136,8 @@
 // ----- Rendering from a snapshot -----
 const min = 60_000
 const QUIET_AFTER = 30 * min
+const STORIES_SHOWN = 3 // a repository's story cards before the Show more button
+const COLUMNS = [['needs', 'Needs you'], ['turn', 'Your turn'], ['work', 'Working'], ['quiet', 'Quiet']]
 const ICON = {
   terminal: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6l2 2-2 2M8.5 10.5h3"/></svg>',
   chevron: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
@@ -160,61 +145,134 @@ const ICON = {
 let snap = { monitor: 'running', groups: [] }
 let loaded = false
 let connected = true
-let allDetails = false       // the header switch: every row's details shown
-const open = new Set()       // pids whose details are shown
-const quietShown = new Set() // repos whose quiet rows are shown
-const failures = new Map()   // pid → focus error message
+let allDetails = false     // the header switch: every card's details shown
+const open = new Set()     // pids whose details are shown
+const moreShown = new Set() // repositories whose further story cards are shown
+const failures = new Map() // pid → focus error message
 
-const clock = () => Date.now()
+let now = Date.now() // the board's time, set once for each draw and tick, so no card falls between two columns
+/** Moves the board's time on; while the stream is down it stays at the time it was lost. */
+const setClock = () => { if (connected) now = Date.now() }
+const wide = matchMedia('(min-width: 900px)')
+const quietChoice = {} // whether Quiet is open, by layout (`wide`, `narrow`), once the user has chosen
+const layout = () => (wide.matches ? 'wide' : 'narrow')
+const isQuietOpen = () => quietChoice[layout()] ?? wide.matches
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const base = path => path.split('/').filter(Boolean).pop() ?? path
 
-function ago(ms) {
-  if (ms === undefined) return ''
-  const s = Math.max(0, Math.round((clock() - ms) / 1000))
-  if (s < 60) return 'now'
-  const m = Math.floor(s / 60)
+/** The time since `ms` as `6 min`, `1 h 5 min` or `2 d`; undefined under a minute. */
+function span(ms) {
+  const m = Math.floor((now - ms) / min)
+  if (m < 1) return undefined
   if (m < 60) return `${m} min`
   const h = Math.floor(m / 60)
+
   return h < 24 ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.floor(h / 24)} d`
 }
 
-const isQuiet = row => row.state !== 'waiting' && row.lastActive !== undefined && clock() - row.lastActive > QUIET_AFTER
+/** The column a row belongs in now. An idle session turns quiet by the clock alone. */
+function columnOf(row) {
+  if (row.state === 'waiting') return 'needs'
+  if (row.state === 'idle' && row.subagents > 0) return 'work'
+  if (!row.state || (row.state === 'idle' && row.lastActive === undefined)) return 'quiet'
+  if (row.state === 'idle') return now - (row.since ?? row.lastActive) > QUIET_AFTER ? 'quiet' : 'turn'
 
-/** Finished its turn and waiting for the next prompt: idle, no subagent running, and it has had a turn. */
-const isTurn = row => row.state === 'idle' && !row.subagents && row.lastActive !== undefined
-const TURN_TITLE = 'Finished its turn; waiting for your next prompt'
-// The violet dot shows every finished turn; the chip and the header counts only one that ended in the last 10 minutes.
-const TURN_FRESH = 10 * min
-const isFreshTurn = row => isTurn(row) && clock() - row.lastActive <= TURN_FRESH
+  return 'work'
+}
 
-function rowHtml(row, section, repo) {
+/** How long a row has been in its state, in its column's words; without `since`, only when it was last active. */
+function phraseOf(row) {
+  if (row.since === undefined) {
+    if (row.lastActive === undefined) return ''
+    const active = span(row.lastActive)
+
+    return active ? `active ${active} ago` : 'active just now'
+  }
+
+  const time = span(row.since)
+  const column = columnOf(row)
+  if (column === 'needs') return `waiting ${time ?? 'under 1 min'}`
+  if (column === 'turn') return time ? `finished ${time} ago` : 'just finished'
+  if (column === 'quiet') return `quiet ${time ?? 'under 1 min'}`
+  if (row.state === 'idle') return `subagents running · ${time ? `turn ended ${time} ago` : 'turn just ended'}`
+
+  return `working ${time ?? 'under 1 min'}`
+}
+
+/** The one text a card shows: what the session is doing, asks for or last said. */
+function sayOf(row) {
+  const column = columnOf(row)
+  if (column === 'work') return row.activity.tool
+  if (column !== 'needs') return row.reply?.start
+  if (row.waitingFor === 'question') return row.reply?.end
+
+  return [row.waitingFor, row.activity.tool].filter(Boolean).join(' · ')
+}
+
+/**
+ * The order of the cards in one column: the longest in its state first, so a session that has just
+ * changed state goes below the others. After those, quiet sessions that have had no turn, then rows
+ * with no `since`. Never by `lastActive`, which would move cards as sessions work.
+ */
+function compareCards(a, b) {
+  const rank = row => row.since === undefined ? 2 : columnOf(row) === 'quiet' && row.lastActive === undefined ? 1 : 0
+
+  return rank(a) - rank(b) || (a.since ?? 0) - (b.since ?? 0) || a.pid - b.pid
+}
+
+/** Each repository's name: its folder's, with as many parent folders as tell it from the others. */
+function repoNames(repos) {
+  const parts = new Map(repos.map(repo => [repo, repo.split('/').filter(Boolean)]))
+  const tail = (repo, n) => parts.get(repo).slice(-n).join('/')
+
+  return new Map(repos.map(repo => {
+    let n = 1
+    while (n < parts.get(repo).length && repos.some(other => other !== repo && tail(other, n) === tail(repo, n))) n++
+
+    return [repo, tail(repo, n) || repo]
+  }))
+}
+
+/** Every session with what its card needs of its repository. */
+function sessions() {
+  const names = repoNames(snap.groups.map(g => g.repo))
+
+  return snap.groups.flatMap(g => g.rows.map(row => ({ row, repo: g.repo, name: names.get(g.repo), section: sectionOf(row, g.cpm) })))
+}
+
+function cardHtml({ row, repo, name, section }) {
   const isOpen = allDetails || open.has(row.pid)
   const failure = failures.get(row.pid)
-  const fields = [
-    ['Command', row.activity.command && `<code>${esc(row.activity.command)}</code>`],
-    ['Epic', row.epic && `<span class="mono">${esc(row.epic)}</span>`],
-    // The card header shows the repository; a session there needs no Folder row, one in a worktree or subdirectory does.
-    ['Folder', row.cwd !== repo && `<span class="mono">${esc(row.cwd)}</span>`],
-  ].filter(([, value]) => value)
-  const chips = [
-    row.branch && `<span class="chip">${esc(row.branch)}</span>`,
-    row.state === 'waiting' && `<span class="chip wait">waiting${row.waitingFor ? ` · ${esc(row.waitingFor)}` : ''}</span>`,
-    isFreshTurn(row) && `<span class="chip turn" title="${TURN_TITLE}">your turn</span>`,
-    row.subagents && `<span class="chip">${row.subagents} subagent${row.subagents > 1 ? 's' : ''}</span>`,
-    count(section, 'waiting') && `<span class="chip need" title="Stories waiting on you">${count(section, 'waiting')} needs you</span>`,
-    count(section, 'blocked') && `<span class="chip block" title="Blocked stories">${count(section, 'blocked')} blocked</span>`,
-  ].filter(Boolean).join('')
-  return `<div class="row ${row.state === 'waiting' ? 'waiting' : ''} ${isOpen ? 'open' : ''}" data-pid="${row.pid}">
-    <span class="dot ${isTurn(row) ? 'turn' : esc(row.state)}" role="img" aria-label="${isTurn(row) ? 'your turn' : esc(row.state)}"></span>
-    <button class="title" type="button" data-toggle="${row.pid}" aria-expanded="${isOpen}" title="${isOpen ? 'Hide' : 'Show'} details"><span class="name">${esc(row.title || base(row.cwd))}</span></button>
-    <span class="ago" data-at="${row.lastActive ?? ''}">${ago(row.lastActive)}</span>
-    <button class="icon focus" type="button" data-focus="${row.pid}" title="Raise this session's terminal tab" aria-label="Raise ${esc(row.title)} in its terminal">${ICON.terminal}</button>
-    ${row.activity.tool ? `<div class="doing" title="${esc(row.activity.tool)}">${esc(row.activity.tool)}</div>` : ''}
-    ${chips ? `<div class="chips">${chips}</div>` : ''}
-    ${fields.length ? `<dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>` : ''}
+  const title = row.title || base(row.cwd)
+  const say = sayOf(row)
+  const time = phraseOf(row)
+  return `<article class="card" data-pid="${row.pid}">
+    <div class="card-top">
+      <div class="place"><span class="repo" title="${esc(repo)}">${esc(name)}</span>${row.branch ? `<span class="branch mono">${esc(row.branch)}</span>` : ''}</div>
+      <button class="icon" type="button" data-focus="${row.pid}" title="Raise this session's terminal tab" aria-label="Raise ${esc(title)} in its terminal">${ICON.terminal}</button>
+    </div>
+    <button class="title" type="button" data-toggle="${row.pid}" aria-expanded="${isOpen}" title="${isOpen ? 'Hide' : 'Show'} details">${esc(title)}</button>
+    ${say ? `<div class="say">${esc(say)}</div>` : ''}
+    <div class="tags">${
+      row.subagents > 0 ? `<span class="subagents">${row.subagents} subagent${row.subagents > 1 ? 's' : ''}</span>` : ''}${
+      time ? `<span class="time" data-time="${row.pid}" title="State: ${esc(row.state || 'unknown')}">${time}</span>` : ''}</div>
+    ${isOpen ? detailHtml(row, repo, section) : ''}
     ${failure ? `<div class="error" role="alert">${esc(failure)}</div>` : ''}
-  </div>`
+  </article>`
+}
+
+/** An open card's details; none when there is nothing to add to the card. */
+function detailHtml(row, repo, section) {
+  const building = (section?.stories ?? []).filter(story => story.kind === 'in-progress')
+  const fields = [
+    ['Command', row.activity.command],
+    ['Epic', row.epic],
+    // The card's top line names the repository; only a session in a worktree or a subfolder adds its folder.
+    ['Folder', row.cwd !== repo && row.cwd],
+    ...building.map((story, i) => [i === 0 ? 'Building' : '', `${refOf(story)} ${story.title}`]),
+  ].filter(([, value]) => value)
+
+  return fields.length ? `<dl class="detail">${fields.map(([label, value]) => `<dt>${label}</dt><dd class="mono">${esc(value)}</dd>`).join('')}</dl>` : ''
 }
 
 const DECISION = /^\[(\d+-\d+) S(\d+), ([^\]]+)\]\s*(.*)$/
@@ -239,120 +297,203 @@ function organise(section) {
   return { needs: all.filter(i => i.kind === 'waiting'), blocked: all.filter(i => i.kind === 'blocked'), building: all.filter(i => i.kind === 'in-progress') }
 }
 
-function count(section, kind) {
-  if (!section) return 0
-  return organise(section)[kind === 'waiting' ? 'needs' : 'blocked'].length
-}
-
 /** The cpm section of the checkout the session runs in, which the server names on the row. */
 function sectionOf(row, sections) {
   return sections.find(c => c.checkout === row.checkout)
 }
 
-function cpmHtml(section) {
-  if (section.stories.length === 0 && section.decisions.length === 0) return ''
-  const label = `cpm-next${section.branch ? ` · <span class="mono">${esc(section.branch)}</span>` : ''}`
-  const { needs, blocked, building } = organise(section)
-  const item = i => `<li><span class="ref mono">${esc(i.ref)}</span><span class="body">${i.title ? esc(i.title) : ''}${i.notes.map((n, k) =>
-    !i.title && k === 0
-      ? `${n.label ? `<b class="label">${esc(n.label)}</b> · ` : ''}${esc(n.text)}`
-      : `<span class="note">${n.label ? `<b>${esc(n.label)}</b> · ` : ''}${esc(n.text)}</span>`).join('')}</span></li>`
-  const group = (name, css, list) => list.length ? `<li class="group ${css}">${name}</li>${list.map(item).join('')}` : ''
-  return `<div class="cpm"><h3>${label}</h3><ul class="items">${group('Needs you', 'needs', needs)}${group('Blocked', 'blocked', blocked)}${group('Building', 'building', building)}</ul></div>`
+/**
+ * A section's stories and decisions that need the user. `organise` keeps one story for a reference, so
+ * stories of two epics that share a number are given to it apart. In the order of the files, the
+ * decisions that name no listed story last.
+ */
+function needing(section) {
+  const layers = [[]]
+  for (const story of section.stories) {
+    const layer = layers.find(l => !l.some(other => refOf(other) === refOf(story)))
+    if (layer) layer.push(story)
+    else layers.push([story])
+  }
+
+  return layers.flatMap((stories, i) => {
+    const { needs, blocked } = organise({ stories, decisions: i === 0 ? section.decisions : [] })
+
+    const placeOf = item => section.stories.indexOf(stories.find(story => refOf(story) === item.ref))
+
+    return [...needs, ...blocked].map(item => ({ item, place: placeOf(item) }))
+  }).sort((a, b) => (a.place < 0) - (b.place < 0) || a.place - b.place).map(({ item }) => item)
 }
 
-/** Each cpm section once, for the checkouts of the shown rows with one open, in the order those rows appear. */
-function cardSections(group, shown) {
-  const drawn = new Set()
-  return shown.filter(r => allDetails || open.has(r.pid)).map(r => sectionOf(r, group.cpm)).filter(c => c && !drawn.has(c.checkout) && drawn.add(c.checkout)).map(cpmHtml).join('')
+/** The numbers of a reference such as `07-02 S3`; undefined for one of another form. */
+const refNumbers = ref => /^(\d+)-(\d+) S(\d+)$/.exec(ref)?.slice(1).map(Number)
+
+/** By reference as numbers; those with none stay last, in the order of their files. */
+function compareStories(a, b) {
+  const [left, right] = [refNumbers(a.ref), refNumbers(b.ref)]
+  if (!left || !right) return Number(!left) - Number(!right)
+
+  return left[0] - right[0] || left[1] - right[1] || left[2] - right[2]
 }
 
-function cardHtml(group) {
-  const rows = [...group.rows].sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting'))
-  const quiet = rows.filter(isQuiet)
-  const showQuiet = quietShown.has(group.repo)
-  const active = rows.filter(r => !isQuiet(r))
-  const waiting = rows.filter(r => r.state === 'waiting').length
-  const turn = active.filter(isFreshTurn).length
-  const quietButton = quiet.length
-    ? `<button class="quiet ${showQuiet ? 'open' : ''}" type="button" data-quiet="${esc(group.repo)}" aria-expanded="${showQuiet}">${ICON.chevron}${showQuiet ? `Hide ${quiet.length} quiet` : `${quiet.length} quiet`}</button>` : ''
-  return `<section class="card ${waiting ? 'has-waiting' : ''}">
-    <div class="card-head">
-      <h2>${esc(base(group.repo))}</h2>
-      <span class="count">${waiting ? `<span class="w">${waiting} waiting</span> · ` : ''}${turn ? `<span class="t">${turn} your turn</span> · ` : ''}${rows.length} session${rows.length > 1 ? 's' : ''}</span>
-      <span class="path" title="${esc(group.repo)}">${esc(group.repo)}</span>
-    </div>
-    ${active.map(r => rowHtml(r, sectionOf(r, group.cpm), group.repo)).join('')}
-    ${quietButton}
-    ${showQuiet ? quiet.map(r => rowHtml(r, sectionOf(r, group.cpm), group.repo)).join('') : ''}
-    ${cardSections(group, [...active, ...(showQuiet ? quiet : [])])}
+/**
+ * Each repository's story cards, by repository name. Checkouts holding the same story in the same
+ * words give one card, which names its branches unless every checkout with a session holds it.
+ */
+function storyCards() {
+  const names = repoNames(snap.groups.map(g => g.repo))
+
+  return snap.groups.map(({ repo, rows, cpm }) => {
+    const cards = new Map()
+    for (const section of new Map(cpm.map(c => [c.checkout, c])).values()) {
+      for (const item of needing(section)) {
+        const key = JSON.stringify([item.ref, item.kind, item.title, item.notes])
+        const card = cards.get(key) ?? { ...item, held: new Map() }
+        card.held.set(section.checkout, section.branch ?? base(section.checkout))
+        cards.set(key, card)
+      }
+    }
+    const stories = [...cards.values()].map(card => ({ ...card, branches: rows.every(row => card.held.has(row.checkout)) ? [] : [...new Set(card.held.values())] }))
+
+    return { repo, name: names.get(repo), stories: stories.sort(compareStories) }
+  }).filter(r => r.stories.length > 0).sort((a, b) => (a.name < b.name ? -1 : 1))
+}
+
+function storyHtml(story, name) {
+  const kind = [story.kind === 'blocked' ? 'Blocked' : 'Needs you', story.ref].filter(Boolean).join(' · ')
+  return `<article class="card story ${story.kind === 'blocked' ? 'blocked' : ''}">
+    <div class="repo">${esc(name)}</div>
+    <div class="kind">${esc(kind)}</div>
+    ${story.title ? `<div class="story-title">${esc(story.title)}</div>` : ''}
+    ${story.notes.map(note => `<div class="say note">${note.label ? `<b>${esc(note.label)}</b> · ` : ''}${esc(note.text)}</div>`).join('')}
+    ${story.branches.length ? `<div class="tags">${story.branches.map(branch => `<span class="branch mono">${esc(branch)}</span>`).join('')}</div>` : ''}
+  </article>`
+}
+
+/** One repository's story cards, those beyond the first few behind a button. */
+function storiesHtml({ repo, name, stories }) {
+  const isAll = moreShown.has(repo)
+  const hidden = stories.length - STORIES_SHOWN
+  const button = hidden > 0
+    ? `<button class="more" type="button" data-more="${esc(repo)}" aria-expanded="${isAll}" title="Stories of ${esc(name)}">${isAll ? 'Show fewer' : `Show ${hidden} more`}</button>` : ''
+
+  return (isAll ? stories : stories.slice(0, STORIES_SHOWN)).map(story => storyHtml(story, name)).join('') + button
+}
+
+/** Each row's column, as a key the tick compares with the last drawn one. */
+const columnsKey = () => snap.groups.flatMap(g => g.rows).map(row => `${row.pid} ${columnOf(row)}`).join()
+let columnsDrawn = ''
+
+/** The board's columns, left to right or top to bottom, each with its session cards and its story cards. */
+function columns() {
+  const all = sessions()
+
+  return COLUMNS.map(([key, name]) => ({
+    key, name,
+    cards: all.filter(s => columnOf(s.row) === key).sort((a, b) => compareCards(a.row, b.row)),
+    repos: key === 'needs' ? storyCards() : [],
+  }))
+}
+
+const storyCount = column => column.repos.reduce((sum, r) => sum + r.stories.length, 0)
+
+function boardHtml(cols) {
+  // A narrow window has no room for an empty column; Needs you always says that nothing does.
+  const shown = wide.matches ? cols : cols.filter(c => c.key === 'needs' || c.cards.length > 0)
+
+  return `<div class="board ${layout()} ${connected ? '' : 'stale'}">${shown.map(columnHtml).join('')}</div>`
+}
+
+function columnHtml(column) {
+  const { key, name, cards, repos } = column
+  const count = cards.length + storyCount(column)
+  const isOpen = key !== 'quiet' || isQuietOpen()
+  const isSlim = wide.matches && key !== 'needs' && (count === 0 || !isOpen)
+  const label = `<span>${key === 'quiet' ? ICON.chevron : ''}${name}</span><span class="count">${count}</span>`
+  return `<section class="col ${key} ${isSlim ? 'slim' : ''}" data-column="${key}" aria-label="${name}">
+    <h2 class="col-head">${key === 'quiet' ? `<button class="fold" type="button" data-fold="quiet" aria-expanded="${isOpen}">${label}</button>` : label}</h2>
+    ${isOpen ? cards.map(cardHtml).join('') + repos.map(storiesHtml).join('') : ''}
+    ${key === 'needs' && count === 0 && connected ? '<div class="nothing">Nothing needs you</div>' : ''}
   </section>`
 }
 
-/** The pids of the rows that are quiet now, as a key the tick compares with the last drawn one. */
-// The rows folded as quiet and the rows whose turn is fresh; a change in either redraws the page.
-const quietKey = () => {
-  const rows = snap.groups.flatMap(g => g.rows)
-  return `${rows.filter(isQuiet).map(r => r.pid)}|${rows.filter(isFreshTurn).map(r => r.pid)}`
-}
-let quietDrawn = ''
+/** What the header counts: sessions by column, and apart from them the stories that need the user. */
+function countsHtml(cols) {
+  const [needs, turn] = cols.map(c => c.cards.length)
+  const stories = storyCount(cols[0])
+  const parts = [
+    `${cols.reduce((sum, c) => sum + c.cards.length, 0)} live`,
+    needs && `${needs} need${needs === 1 ? 's' : ''} you`,
+    turn && `${turn} your turn`,
+    stories && `${stories} stor${stories === 1 ? 'y' : 'ies'}`,
+  ]
 
-/** The page header: the live, waiting and your-turn counts (your-turn rows folded as quiet left out), the switch and the connection. */
-function headerHtml() {
-  const rows = snap.groups.flatMap(g => g.rows)
-  const waiting = rows.filter(r => r.state === 'waiting').length
-  const turn = rows.filter(isFreshTurn).length
+  return `<span class="summary">${parts.filter(Boolean).join(' · ')}</span>`
+}
+
+/** The page header: the counts, the switch and the connection. */
+function headerHtml(cols) {
   const conn = connected ? '<span class="conn">live</span>' : '<span class="conn down">disconnected — reconnecting…</span>'
-  const running = snap.monitor === 'running'
-  return `<header><h1>Sessions</h1>${running ? `<span class="summary">${rows.length} live · ${waiting} waiting${turn ? ` · ${turn} your turn` : ''}</span>` : ''}
-    <span class="tools">${running && rows.length ? `<label class="switch"><input type="checkbox" id="all-details" ${allDetails ? 'checked' : ''}> All details</label>` : ''}${conn}</span></header>`
+  const hasBoard = cols.some(c => c.cards.length > 0)
+  return `<header><h1>Sessions</h1>${loaded && snap.monitor === 'running' ? countsHtml(cols) : ''}
+    <span class="tools">${hasBoard ? `<label class="switch"><input type="checkbox" id="all-details" ${allDetails ? 'checked' : ''}> All details</label>` : ''}${conn}</span></header>`
+}
+
+/** Says since when the board has not been updating. */
+function staleHtml() {
+  const since = new Date(now).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+
+  return `<div class="stale-banner" role="status">Not updating since ${esc(since)}. Reconnecting…</div>`
+}
+
+/** What stands under the header: the board, or the message that takes its place. */
+function bodyHtml(cols) {
+  if (!loaded) return '<div class="banner"><h2>Connecting…</h2></div>'
+  if (snap.monitor !== 'running') {
+    return `<div class="banner"><h2>claude-monitor is not running</h2>
+      <p>Start it from the menu bar, or install it from <a href="https://github.com/ninthspace/claude-monitor">the claude-monitor repository</a>.</p></div>`
+  }
+  if (snap.groups.length === 0) return '<div class="banner"><h2>No live sessions</h2><p>Sessions appear here as Claude Code starts them.</p></div>'
+
+  return boardHtml(cols)
 }
 
 function render() {
-  const app = document.getElementById('app')
-  quietDrawn = quietKey()
-  const running = snap.monitor === 'running'
-  const header = headerHtml()
-
-  if (!loaded) {
-    app.innerHTML = header.replace(/<span class="summary">.*?<\/span>/, '') + '<div class="banner"><h2>Connecting…</h2></div>'
-    return
-  }
-  if (!running) {
-    app.innerHTML = header + `<div class="banner"><h2>claude-monitor is not running</h2>
-      <p>Start it from the menu bar, or install it from <a href="https://github.com/ninthspace/claude-monitor">the claude-monitor repository</a>.</p></div>`
-    return
-  }
-  if (snap.groups.length === 0) {
-    app.innerHTML = header + '<div class="banner"><h2>No live sessions</h2><p>Sessions appear here as Claude Code starts them.</p></div>'
-    return
-  }
-  const groups = [...snap.groups].sort((a, b) => b.rows.some(r => r.state === 'waiting') - a.rows.some(r => r.state === 'waiting'))
-  app.innerHTML = header + `<div class="cards">${groups.map(cardHtml).join('')}</div>`
+  setClock()
+  columnsDrawn = columnsKey()
+  const cols = columns()
+  const waiting = cols[0].cards.length
+  document.title = waiting ? `(${waiting}) Sessions` : 'Sessions'
+  document.getElementById('app').innerHTML = (loaded && !connected ? staleHtml() : '') + headerHtml(cols) + bodyHtml(cols)
 }
 
 function tick() {
-  // A row that goes quiet while no snapshot arrives is collapsed here, since idle sessions send none.
-  if (quietKey() !== quietDrawn) return draw()
-  for (const el of document.querySelectorAll('.ago[data-at]')) if (el.dataset.at) el.textContent = ago(Number(el.dataset.at))
+  setClock()
+  // A row goes quiet while no snapshot arrives, since idle sessions send none: the board is redrawn.
+  if (columnsKey() !== columnsDrawn) return draw()
+  const rows = new Map(snap.groups.flatMap(g => g.rows).map(row => [String(row.pid), row]))
+  for (const el of document.querySelectorAll('[data-time]')) {
+    const row = rows.get(el.dataset.time)
+    if (row) el.textContent = phraseOf(row)
+  }
 }
 
 
 // ----- State kept across snapshots and reloads -----
-const STORE = 'session-dashboard:view'
+const STORE = 'session-dashboard:board'
 
 function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? '{}')
     for (const pid of saved.open ?? []) open.add(pid)
-    for (const repo of saved.quiet ?? []) quietShown.add(repo)
+    for (const repo of saved.more ?? []) moreShown.add(repo)
+    for (const key of ['wide', 'narrow']) if (typeof saved.quiet?.[key] === 'boolean') quietChoice[key] = saved.quiet[key]
     allDetails = saved.all === true
   } catch {}
 }
 
 function save() {
   try {
-    localStorage.setItem(STORE, JSON.stringify({ open: [...open], quiet: [...quietShown], all: allDetails }))
+    localStorage.setItem(STORE, JSON.stringify({ open: [...open], more: [...moreShown], quiet: quietChoice, all: allDetails }))
   } catch {}
 }
 
@@ -360,7 +501,7 @@ function save() {
 function focusKey() {
   const el = document.activeElement
   if (!el || el === document.body) return undefined
-  for (const name of ['focus', 'toggle', 'quiet']) if (el.dataset?.[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`
+  for (const name of ['focus', 'toggle', 'more', 'fold']) if (el.dataset?.[name] !== undefined) return `[data-${name}="${CSS.escape(el.dataset[name])}"]`
   return el.id ? `#${CSS.escape(el.id)}` : undefined
 }
 
@@ -389,6 +530,7 @@ function connect() {
   // The browser reconnects by itself; the page says so until the next snapshot arrives.
   events.onerror = () => {
     if (!connected) return
+    setClock()
     connected = false
     draw()
   }
@@ -416,20 +558,24 @@ async function focus(pid) {
 
 const app = document.getElementById('app')
 app.addEventListener('click', e => {
-  const target = e.target.closest('[data-focus], [data-toggle], [data-quiet]')
+  const target = e.target.closest('[data-focus], [data-toggle], [data-more], [data-fold]')
   if (!target) return
   if (target.dataset.focus) return focus(Number(target.dataset.focus))
-  if (target.dataset.toggle) {
-    const pid = Number(target.dataset.toggle)
-    if (allDetails) {
-      allDetails = false
-      for (const r of snap.groups.flatMap(g => g.rows)) open.add(r.pid)
-    }
-    open.has(pid) ? open.delete(pid) : open.add(pid)
+  if (target.dataset.fold) {
+    quietChoice[layout()] = !isQuietOpen()
     return draw()
   }
-  const repo = target.dataset.quiet
-  quietShown.has(repo) ? quietShown.delete(repo) : quietShown.add(repo)
+  if (target.dataset.more) {
+    const repo = target.dataset.more
+    moreShown.has(repo) ? moreShown.delete(repo) : moreShown.add(repo)
+    return draw()
+  }
+  const pid = Number(target.dataset.toggle)
+  if (allDetails) {
+    allDetails = false
+    for (const r of snap.groups.flatMap(g => g.rows)) open.add(r.pid)
+  }
+  open.has(pid) ? open.delete(pid) : open.add(pid)
   draw()
 })
 app.addEventListener('change', e => {
@@ -442,6 +588,7 @@ app.addEventListener('change', e => {
 restore()
 draw()
 connect()
+wide.addEventListener('change', draw)
 setInterval(tick, 15_000)
 </script>
 </body>

@@ -1,7 +1,7 @@
 {
   "name": "session-dashboard",
-  "version": "0.1.5",
-  "description": "A local web page, served at login, that lists every live Claude Code session grouped by repository with what each is doing, updated in real time; clicking a session raises its terminal tab through claude-monitor.",
+  "version": "0.2.0",
+  "description": "A local web page, served at login, that shows every live Claude Code session as a card on a board, in the column of its state, with how long it has been there and what it says or is doing, updated in real time; a card's terminal icon raises its tab through claude-monitor.",
   "author": { "name": "Chris Aves" },
   "license": "MIT",
   "keywords": ["sessions", "dashboard", "claude-monitor", "cpm-next"]
