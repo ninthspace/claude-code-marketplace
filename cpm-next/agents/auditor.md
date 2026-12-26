@@ -23,7 +23,7 @@ The prompt gives you:
 - for the story that closes its spec, or a small change, that its deferred full run follows your audit, or that a recorded passing full run stands for it, with its reasons, and for no other story;
 - when the story took a red pass, that it ended with a matching manifest;
 - the spec's reference result for each test an `existing` reason cites, or that the spec has no reference;
-- the path of the contract (`shared/artifacts.md`) and of `shared/test-runs.md`;
+- the path of the contract (`shared/artifacts.md`) and of `shared/test-runs.md`, and for a small change of `shared/full-runs.md`;
 - the fixes made outside the story's files to answer a failure a run showed (each with the test whose failure it answers);
 - your directory;
 - whether the suite is isolated or free;
@@ -87,4 +87,4 @@ The rest of the story had its full audit. Outside the fixes, report only a Criti
 
 A whole-story audit is given dismissed findings only, as ones not to raise again (a story that passed and must be audited again, or a resumed story with round records): audit the whole story through every check, and raise none of those findings unless you can show the reason given is wrong.
 
-After a failing deferred full run the prompt gives a scoped round, with the prompt `test-runs.md` sets out in place of earlier findings. Audit only that fix as new code through every check above, its files in scope wherever they lie, as the out-of-story fixes are in check 3, and check the fix's red is recorded as check 5 says. A resumed `fix due` story's scoped round is a whole-story audit, audited as the paragraph above says; the fixes outside the story it is given are candidates, which check 3's rule for fixes outside the story does not reach: in them report only what bears on the failing tests the prompt names, and elsewhere in them only a Critical, marked `missed earlier`; a candidate no fix needed is not scope creep.
+After a failing deferred full run the prompt gives a scoped round, whose prompt holds the failing tests, their failure text and the fix's files in place of earlier findings. Audit only that fix as new code through every check above, its files in scope wherever they lie, as the out-of-story fixes are in check 3, and check the fix's red is recorded as check 5 says. A resumed `fix due` story's scoped round is a whole-story audit, audited as the paragraph above says; the fixes outside the story it is given are candidates, which check 3's rule for fixes outside the story does not reach: in them report only what bears on the failing tests the prompt names, and elsewhere in them only a Critical, marked `missed earlier`; a candidate no fix needed is not scope creep.

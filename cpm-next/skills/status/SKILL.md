@@ -7,7 +7,7 @@ effort: low
 
 # Status
 
-Tell the user, in one screen, where the project stands and what to run next. Read `docs/`, git and the installed plugin's skill and agent files (at the plugin root, two levels above this skill's directory), and write nothing.
+Tell the user, in one screen, where the project stands and what to run next. Read `docs/`, git and the installed plugin's skill and agent files (at the plugin root, two levels above this skill's directory), and write nothing. Do not open `docs/overlays/sources.md`, by name or with a pattern over its folder: it is no overlay, nothing in the report comes from it, and it can be longer than the overlays together.
 
 `shared/artifacts.md`, two levels above this skill's directory, defines the status vocabulary, the unblocked-story rule and the evidence format.
 
@@ -27,7 +27,7 @@ A path to an epic or spec in `$ARGUMENTS` narrows the report to that artefact an
 - **Reviews**: each record in `docs/reviews/`: its **Source** paths, its title (a `— Story N` title is a one-story review) and its **Date**, to tell which epics have been reviewed.
 - **Gaps**: specs with no epics.
 - **Learning to convert**: the count of the items `library` **Learn** collects (the plugin's `skills/library/SKILL.md`); report it with `/cpm-next:library learn` while any remain.
-- **Overlays**: each overlay in `docs/overlays/` (the contract's **Overlays**) with its rule count, or that there are none. Flag a rule whose `**Step**` names a file, heading or item that the plugin's file at that path under the plugin root does not hold.
+- **Overlays**: each of `plan.md`, `do.md`, `review.md`, `auditor.md` and `test-writer.md` in `docs/overlays/` (the contract's **Overlays**), each opened by its name, with its rule count, or that there are none. Flag a rule whose `**Step**` names a file, heading or item that the plugin's file at that path under the plugin root does not hold. Name each overlay with a rule that holds, anywhere outside a fenced block, a line starting `**Source**:`, or one starting `**Reworded**:` with text after its date: `/cpm-next:library learn` moves these lines to `sources.md`. When such a rule shares its title with another rule of its overlay, name the pair too, since one of them must be renamed before `learn` can move their lines.
 - **Suspect records**: a status outside the vocabulary, a `Complete` story with a criterion that has no `Evidence` line (a legacy story-level `**Evidence**` field counts), a `Complete` epic with a story that isn't, and a story with no `**Signal**:` field line that has an indented `- Not met:` line, a ` — blocked:` note or an `**Audit**` line with findings fixed, unless it ends ` — full run due: …` or reads `fix due (…)` (checked only in an epic where another story holds a `**Signal**:` field, a line that starts with that text and not a template quoted in prose, or when the story isn't `Complete`; a `pass` with no findings fixed is not suspect). Report these without interpreting them.
 - **Git**: the branch, uncommitted changes, and recent commit subjects: the last few days' if there was activity today, otherwise the last twenty.
 
@@ -44,6 +44,6 @@ Write for someone picking the project up cold:
   - `/cpm-next:do {epic} --parallel check` when two or more of its stories are unblocked at once;
   - `/cpm-next:plan {spec}` for a spec without epics or a pending pivot;
   - `/cpm-next:review {epic}` before a large epic's first run, unless a review record covers it (its **Source** names the epic's path, its title has no `— Story N`, and it is dated on or after the epic's latest-dated `**Amended**` line, in the header form or a story's, the date read from either as the contract's **Amending an existing artefact** says);
-  - `/cpm-next:library learn` while any item `library` **Learn** collects remains, or a signal marked raised waits.
+  - `/cpm-next:library learn` while any item `library` **Learn** collects remains, a signal marked raised waits, or an overlay holds one of those lines (after the renaming, where two such rules share a title).
 
 When no CPM artefacts exist, say so in one line and suggest `/cpm-next:party` or `/cpm-next:plan`.

@@ -212,7 +212,7 @@
       <li>A first walkthrough: plan, review, do one story, status</li>
       <li>Unattended runs, checks only you can make, how it learns, story effort, the three agents, staying up to date</li>
     </ul>
-    <p class="dim small">Covers cpm-next 0.28.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
+    <p class="dim small">Covers cpm-next 0.29.0, cpm-next-models 0.4.0, cpm-next-progress 0.9.1 and whats-next 0.3.0.</p>
     <p class="dim small">Use the arrow keys or space to move between slides. Press T to switch light and dark.</p>
   </div>
 </section>
@@ -510,7 +510,7 @@
 <pre><code>/cpm-next:status</code></pre>
     <p>A read-only, one-screen report from <code>docs/</code> and git. Nothing is written.</p>
     <div class="grid three">
-      <div class="card"><h3>Where it stands</h3><p>What the project is, what has been built, recent work, and what is in flight; the overlays in <code>docs/overlays/</code> with their rule counts, a rule whose step the plugin no longer holds flagged.</p></div>
+      <div class="card"><h3>Where it stands</h3><p>What the project is, what has been built, recent work, and what is in flight; the overlays in <code>docs/overlays/</code> with their rule counts, a rule whose step the plugin no longer holds flagged, and an overlay whose rules still hold where they came from named for <code>library learn</code>.</p></div>
       <div class="card"><h3>Needs you</h3><p><code>**Pivot deferred**</code> lines, blocked stories with their reason, stories waiting on your check with their steps, candidates and rewordings waiting for your answer, learning waiting for <code>library learn</code>, open discussions, and suspect records such as a <code>Complete</code> story with a criterion that has no evidence. Each comes with a recommendation.</p></div>
       <div class="card"><h3>Next</h3><p>The commands worth running, most useful first, <code>/cpm-next:library learn</code> among them while learning waits to be converted.</p></div>
     </div>
@@ -571,7 +571,7 @@
         <ul class="bullets">
           <li><code>do</code> writes a <code>**Signal**</code> when an audit finding holds, a story is blocked, or a criterion is amended: a class slug, what failed, and the file and step involved.</li>
           <li>A one-off is never reported. A signal that repeats is routed: against an overlay rule, a rewording or retirement of that rule under <b>Needs you</b>, one recommended; matching a waiting candidate, it joins it; matching a declined signal, it is declined; otherwise a <b>candidate</b> under <b>Needs you</b> that lists each option that fits, in this order: more effort for such stories (a <code>plan</code> rule giving them <code>**Effort**: high</code>), retiring or narrowing the rule that caused or allowed the failure, and a new rule, recommending the first and saying why each other option does not fit. You choose an option, decline, or leave it for now. A rule you accept is written to <code>docs/overlays/{plan,do,review,auditor,test-writer}.md</code>, and the skill or agent that reads it follows it from then on, reporting an <code>Applied:</code> line. An overlay rule wins over the plugin's text and <code>docs/library/</code>; <code>CLAUDE.md</code> wins over it.</li>
-          <li>Each repository learns for itself. Run <code>/cpm-next:library learn</code> once in a repository with existing lessons-learned entries, retros or recurring signals: it converts them into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Until then those lessons are not read.</li>
+          <li>Each repository learns for itself. Run <code>/cpm-next:library learn</code> once in a repository with existing lessons-learned entries, retros or recurring signals: it converts them into overlay rules, with your answer per overlay, and deletes or folds what it converted and marks its signals. Until then those lessons are not read. Where each rule came from is kept in <code>docs/overlays/sources.md</code>; <code>learn</code> also moves it there out of overlays written before 0.29.0.</li>
         </ul>
         <p class="small dim">No skill writes retros or reads them as context; <code>library learn</code> converts an older project's <code>docs/retros/</code> and deletes them once emptied.</p>
       </div>

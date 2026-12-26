@@ -1,12 +1,12 @@
 # cpm-next Artefact Contract
 
-The `whats-next` and `cpm-next-progress` mods parse these files, so the formats below are a contract: write them exactly, read them tolerantly. `planning-formats.md`, the rest of the contract, holds the formats only `plan`, `review` and `library` write and read.
+The `whats-next` and `cpm-next-progress` mods parse these files, so the formats below are a contract: write them exactly, read them tolerantly. The contract is three files: this one, read by every skill and the `auditor` and `test-writer` agents; `planning-formats.md`, the formats only `plan`, `review` and `library` write and read; and `signals.md`, the forms of signals, overlay entries and `do`'s discussion record, read by `do` and `library`.
 
 ## Where things live
 
 | Artefact | Path | Written by |
 |---|---|---|
-| Discussion | `docs/discussions/{nn}-discussion-{slug}.md` | party; do, in the plugin's own repository (**Discussion record from `do`**) |
+| Discussion | `docs/discussions/{nn}-discussion-{slug}.md` | party; do, in the plugin's own repository (`signals.md`, **Discussion record from `do`**) |
 | Brief | `docs/briefs/{nn}-brief-{slug}.md` | plan |
 | ADR (only for decisions that outlive one spec) | `docs/architecture/{nn}-adr-{slug}.md` | plan |
 | Spec | `docs/specifications/{nn}-spec-{slug}.md` | plan |
@@ -15,9 +15,12 @@ The `whats-next` and `cpm-next-progress` mods parse these files, so the formats 
 | Quick change record | `docs/quick/{nn}-quick-{slug}.md` | do; library (signal marks) |
 | Reference library | `docs/library/*.md` | library, or the user; every skill reads it |
 | Overlay (see **Overlays**) | `docs/overlays/{name}.md` | do, on the user's answer to a candidate or a rewording; library learn. Read by **Overlays**' readers |
+| Overlay sources (`signals.md`, **Overlay entries**) | `docs/overlays/sources.md` | do and library learn, with the rule; read only by them |
 | Persona roster override | `docs/agents/roster.yaml` | the user; replaces the plugin default entirely |
 | Test-run rules | `shared/test-runs.md` at the plugin root | the maintainer; `do` and the auditor read it |
+| Full-run rules | `shared/full-runs.md` | the maintainer; `do` reads it before a full run, the auditor for a small change |
 | Planning formats | `shared/planning-formats.md` | the maintainer; read by `plan`, `review` and `library` |
+| Signal and overlay entry forms | `shared/signals.md` | the maintainer; read by `do` and `library` |
 
 Read all of these as context whenever they bear on the work. Files from CPM v3, including legacy flat epics (`{nn}-epic-{slug}.md`) and coverage matrices (`*-coverage-*.md`), are valid input. This plugin does not create coverage matrices; the `**Satisfies**` field on each story carries the traceability instead.
 
@@ -147,7 +150,7 @@ Stories are numbered from 1 within each epic. Tasks use `{story}.{seq}`. Intra-e
 
 A test-proven criterion's evidence is incomplete without each of its red results, or an `existing` reason.
 
-**Reds a criterion takes.** On a story whose `**Started**` line gives 0.22.0 or later, a test-proven criterion takes one red, plus one for its control when it names one (as the `existing` paragraph below says); alternatives it joins with "or" take none of their own. Each red is its own `Evidence` line; the control's names `[control]` in brackets after the test (`- Evidence: {test name, file:line} [control] — red: …`), and a criterion with a single red needs no bracket. A red recorded with an alternative's bracket (`[{alternative}]`) stands and is not a finding, and on a story resumed with such reds the first alternative's stands as the criterion's red. A held `before the build` red stands as the criterion's red, its control red still taken. `existing` is judged per red. A red's undone lines or mutation lie in the code that produces the value the cited assertion reads; a test double standing between that code and the assertion is a finding unless the criterion names it as its seam. A story with no `**Started**` line, or one below 0.22.0, takes one red per test-proven criterion. The `— deferred full run, before the fix` form records a regression a deferred full run showed (`shared/test-runs.md`). The `— before the build` form records an independent test's failure in the run `do` makes before the story's code is written, and applies only when the story's boundary already answered before the build (its route, command or component existed) and the failing assertion is the one that proves the criterion, not an earlier status, existence or setup assertion, and only while the `**Independent tests**` line has no ` — revised` note for the test's file. `{message}` is the first line of the failure message, or for a multi-line diff the first line that names the expected and actual values. The command is left out when it is the project's test command run on the named test.
+**Reds a criterion takes.** On a story whose `**Started**` line gives 0.22.0 or later, a test-proven criterion takes one red, plus one for its control when it names one (as the `existing` paragraph below says); alternatives it joins with "or" take none of their own. Each red is its own `Evidence` line; the control's names `[control]` in brackets after the test (`- Evidence: {test name, file:line} [control] — red: …`), and a criterion with a single red needs no bracket. A red recorded with an alternative's bracket (`[{alternative}]`) stands and is not a finding, and on a story resumed with such reds the first alternative's stands as the criterion's red. A held `before the build` red stands as the criterion's red, its control red still taken. `existing` is judged per red. A red's undone lines or mutation lie in the code that produces the value the cited assertion reads; a test double standing between that code and the assertion is a finding unless the criterion names it as its seam. A story with no `**Started**` line, or one below 0.22.0, takes one red per test-proven criterion. The `— deferred full run, before the fix` form records a regression a deferred full run showed (`shared/full-runs.md`). The `— before the build` form records an independent test's failure in the run `do` makes before the story's code is written, and applies only when the story's boundary already answered before the build (its route, command or component existed) and the failing assertion is the one that proves the criterion, not an earlier status, existence or setup assertion, and only while the `**Independent tests**` line has no ` — revised` note for the test's file. `{message}` is the first line of the failure message, or for a multi-line diff the first line that names the expected and actual values. The command is left out when it is the project's test command run on the named test.
 
 Each `n/a` reason fits particular tags:
 
@@ -159,7 +162,7 @@ Each `n/a` reason fits particular tags:
 
 The fit is checked only on tagged criteria; `existing` is judged on every criterion, and its misuse, whatever the tag, is a Warning, not the Critical that an `n/a` reason misfitting its tag is.
 
-`existing`, written `red: n/a — existing (reaches {file:line})`, fits a test-proven criterion (a tag the project's Testing Strategy maps to a suite, or untagged and proved by a test) that keeps behaviour the code already had and names no control. Its test's own body must be unchanged in the story's diff and must not be listed failing in the spec's reference (`shared/test-runs.md` **Run lengths**), and `{file:line}` is a line the story changed that the test executes. A criterion names a control when it is a must-not, must-not-change or never criterion under `plan`'s rule, or its text says `control`. A criterion a test proves takes no other `n/a`. An `existing` reason on a criterion for new behaviour, on one naming a control, on a test whose body the story changed, on one whose test the reference lists failing, or naming a line the test does not execute is a finding.
+`existing`, written `red: n/a — existing (reaches {file:line})`, fits a test-proven criterion (a tag the project's Testing Strategy maps to a suite, or untagged and proved by a test) that keeps behaviour the code already had and names no control. Its test's own body must be unchanged in the story's diff and must not be listed failing in the spec's reference (`shared/test-runs.md` **The pinned reference**), and `{file:line}` is a line the story changed that the test executes. A criterion names a control when it is a must-not, must-not-change or never criterion under `plan`'s rule, or its text says `control`. A criterion a test proves takes no other `n/a`. An `existing` reason on a criterion for new behaviour, on one naming a control, on a test whose body the story changed, on one whose test the reference lists failing, or naming a line the test does not execute is a finding.
 
 `- Waiting on user:` marks a criterion `do` treats as `[user]` though it is not tagged so (a browser check with no server or browser, a deploy); `do` writes it under that criterion and removes it when it writes the criterion's `Evidence` line.
 
@@ -169,11 +172,10 @@ The criterion line itself is never edited to record verification, so its text st
 
 ### Fields `do` may add to a story
 
-- `**Signal**: {class-slug} — {what failed, one line} ({file and step, rule or check involved})`, also in a `docs/quick/` record; see **Signals**.
+- `**Signal**: {class-slug} — {what failed, one line} ({file and step, rule or check involved})`, also in a `docs/quick/` record; see `signals.md` (**Signals**).
 - `**Test run**: {n} ({f} full, {t} targeted) — {full | targeted | none} — {command}: {passed} passed, {failed} failed in {length} — tree {hash} — {reason; …}{ — the changed file → tests that run it; …}`, also in a `docs/quick/` record (a deferred run's line gives its reasons, then the mapping). One line in the story's header block, before `**Acceptance Criteria**`, with no sub-bullets, rewritten on every test run by `do` (not by a red pass, the pre-build run of the independent tests or an auditor probe) and describing the story's last test run (the one the next audit is handed, or the deferred full run), its `flaky: {test}` reasons excepted (`shared/test-runs.md`). `{n}` counts the story's runs, `{f}` and `{t}` its full and targeted runs; `{failed}` counts failures and errors; `{length}` is the runner's serial length (`95s`, `31m 4s`), for readers, absent on lines written before 0.23.0; a run of zero tests is not a pass; a run over several test runners gives a command and counts for each; `none` (the story has no targeted set) keeps `{n} ({f} full, {t} targeted)` unchanged (`0 (0 full, 0 targeted)` for a story with no earlier line) and carries no command, pass/fail counts or hash, only its mapping of files `→ deferred full run` when it has any (`none — {file} → deferred full run; …`). The rules for the run, the reasons and `{hash}` are in `shared/test-runs.md`.
-- `{git common dir}/cpm-next/run-lengths`, not a story field: one line appended after every full and runner run, `{YYYY-MM-DD} {full | runner} tree {hash} — {spec} — {pass | fail} — {runner}: {seconds}s{ ({part}: {seconds}s, …)}, {passed} passed{, failing: `{test}` `{test}` …}; …`, each runner's length serial (its parts' lengths summed). `{spec}` is `spec {nn}`, `spec {epic file stem}` for a `00-` or legacy flat epic, `quick {nn}`, or `reference`; `{pass | fail}` is whether the run passed (`shared/test-runs.md` **A pass**), or for a reference run whether any test failed; each failing test sits in backticks. Entries written without these fields stay valid and are never pinned as a reference. `{git common dir}/cpm-next/reference/{spec}` (`quick-{nn}`) holds the entry pinned as that spec's reference (`shared/test-runs.md` **Run lengths**). `{git common dir}/cpm-next/runs/{run}`, while a watched run (`do`'s `watch.md`) goes on: its PID and that process's start time (one of each per part a split run starts on its own), command, parts, snapshot, expected length, output and exit-code paths, and a `tree` line naming the checkout.
 - `**Scratch**: {absolute path}` while a red pass runs, naming `{absolute git common dir}/cpm-next/scratch/{epic file stem}-{story}/` (or `quick-{nn}/`), the directory that holds the copies of the files being changed, a `manifest` of the working tree's changed paths with their blob hashes, and a `tree` file naming the checkout the pass runs in; the line and the directory are removed once the files are restored and the manifest compared.
-- `**Audit**: pass ({YYYY-MM-DD}){, n findings fixed}` or `**Audit**: skipped — {reason}`, written when the story closes. A story that needs a deferred full run (`shared/test-runs.md`) has the line written when its audits are done, with ` — full run due: {reason}; … — story tree {hash}` appended (`{reason}` each reason the story is full, `{hash}` its story snapshot), and `**Audit**: fix due ({YYYY-MM-DD}) — full run failed: {test}; … — story tree {hash}` from a failing deferred run until the line reads `full run due` again (`shared/test-runs.md` **The deferred full run**); the `skipped — {reason}` form takes the same suffix. A story with either suffix is `In Progress`, so its dependents stay blocked; `do` step 6 rewrites the line without the suffix. Also in a `docs/quick/` record. A `**Test run**` line's `closes epic` reason, and a `full run due` or `fix due` line, written by cpm-next 0.25.0 or earlier, read as written; `do`'s resume bullets say what such a story takes.
+- `**Audit**: pass ({YYYY-MM-DD}){, n findings fixed}` or `**Audit**: skipped — {reason}`, written when the story closes. A story that needs a deferred full run (`shared/test-runs.md`) has the line written when its audits are done, with ` — full run due: {reason}; … — story tree {hash}` appended (`{reason}` each reason the story is full, `{hash}` its story snapshot), and `**Audit**: fix due ({YYYY-MM-DD}) — full run failed: {test}; … — story tree {hash}` from a failing deferred run until the line reads `full run due` again (`shared/full-runs.md` **The deferred full run**); the `skipped — {reason}` form takes the same suffix. A story with either suffix is `In Progress`, so its dependents stay blocked; `do` step 6 rewrites the line without the suffix. Also in a `docs/quick/` record. A `**Test run**` line's `closes epic` reason, and a `full run due` or `fix due` line, written by cpm-next 0.25.0 or earlier, read as written; `do`'s `resume.md` says what such a story takes.
 - `**Started**: cpm-next {version} ({YYYY-MM-DD})`, also in a `docs/quick/` record: written by `do` at step 1 when it first sets the story `In Progress`, `{version}` from the installed plugin's `.claude-plugin/plugin.json`, and never rewritten; it says which rules the story follows (**Reds a criterion takes**).
 - `**Probed**: {claim} → {observed} ({how}); {claim} → unprobed: {credentials | deploy | hardware | a person}; … ({YYYY-MM-DD})`, also in a `docs/quick/` record: written by `do` at step 1, before any test or code, and added to by a later probe (`do` step 1), on a story whose `**Started**` line gives 0.22.0 or later, one entry for each claim its criteria make about a runtime outside the repository's own code (a browser API, a third-party engine or library at run time, a checkout of one the repository builds against, the operating system); a claim about the repository's own code is not one. How the operating system or network answers (a refused connection, a permission error, a path on `PATH`) is one. `unprobed` takes only those four reasons. A story whose criteria make no such claim has no line.
 - `**Inline change**: {one-line summary} ({YYYY-MM-DD}){ — cited: probe: {what was run} → {observed}}` for a wording fix with no scope change.
@@ -182,56 +184,15 @@ The criterion line itself is never edited to record verification, so its text st
 
 ### Fields on the epic header
 
-- `**Lessons**: {lesson reference} (Story {N}), {lesson reference} (build), …` names the overlay rules and signals that bear on the epic. Optional; omitted when none bears. A lesson reference is `{overlay path} → "{heading, verbatim}"` or a signal reference; a reference in an older form is read as it stands. A `**Lessons**` or `recurs:` reference whose target no longer exists is spent: it is read as naming nothing, and is not a finding. `(Story {N})` marks a lesson a criterion of that story reflects, listed once per such story; `(build)` one about how to build, which no criterion needs.
-
-## Signals
-
-A signal records a failure `do` found, on the story or in the `docs/quick/` record where it happened, so that the second occurrence can be recognised:
-
-`**Signal**: {class-slug} — {what failed, one line} ({file and step, rule or check involved}){ — recurs: {reference} ({why it matches})}{ — raised {YYYY-MM-DD}}{ — promoted {YYYY-MM-DD}}{ — declined {YYYY-MM-DD}}`
-
-For example:
-
-```markdown
-**Signal**: check-cannot-fail — a must-not criterion passed with its control removed (cpm-next/skills/plan/SKILL.md Epics)
-**Signal**: spec-drift — the criterion named a file the spec never listed (src/Exports/Report.php)
-```
-
-- The parenthesis names the file and step where the failure happened, or the cpm-next file and step whose rule could have prevented it.
-- A class slug is kebab-case and names the kind of failure, not the instance. Reuse a slug from an overlay's `**Class**` lines first, then one already in a signal, then a seed, before making one; use a narrower slug when one class holds two distinct rules. Seeds: `check-cannot-fail`, `shared-state-collision`, `unprovable-in-session`, `instance-not-rule`, `spec-drift`, `fix-not-carried-through`, `definition-in-two-places`, `missed-regression`, `decision-relitigated`, `shared-assumption`, `identity-key`.
-- A signal reference is `{epic path} → Story {N} → {slug}` or `{quick path} → {slug}`. The `recurs` reference is an overlay rule in the lesson reference form under **Fields on the epic header**, or a signal reference.
-- A mark is appended to the end of the line's text, before any trailing spaces.
-- `raised` marks a signal listed as a promotion candidate; `promoted` one whose proposal the user accepted: an overlay rule written, reworded or retired, or a change in a discussion record (**Discussion record from `do`**); `declined` one the user refused. `do` **Signals** routes and marks a repeat.
-
-A signal written in the old form, with a second field after its slug and a version segment at its end, is read as it stands, with that field and that segment ignored.
-
-A signal that never recurs is never read as context or reported.
+- `**Lessons**: {lesson reference} (Story {N}), {lesson reference} (build), …` names the overlay rules and signals that bear on the epic. Optional; omitted when none bears. A lesson reference is `{overlay path} → "{heading, verbatim}"` or a signal reference; a reference in an older form is read as it stands. A `**Lessons**` or `recurs:` reference whose target no longer exists is spent: it is read as naming nothing, and is not a finding. `(Story {N})` marks a lesson a criterion of that story reflects, listed once per such story; `(build)` one about how to build, which no criterion needs. A signal reference is `{epic path} → Story {N} → {slug}` or `{quick path} → {slug}`. A signal written in the old form, with a second field after its slug and a version segment at its end, is read as it stands, with that field and that segment ignored. A signal that never recurs is never read as context or reported.
 
 ## Overlays
 
-An overlay holds the rules one repository adds to a cpm-next skill or agent. There is one file per layer, at `docs/overlays/{name}.md`, `{name}` one of `plan`, `do`, `review`, `auditor` and `test-writer`, in every repository, a `docs/cpm/` layout included. No mod parses an overlay.
+An overlay holds the rules one repository adds to a cpm-next skill or agent. There is one file per layer, at `docs/overlays/{name}.md`, `{name}` one of `plan`, `do`, `review`, `auditor` and `test-writer`, in every repository, a `docs/cpm/` layout included. No mod parses an overlay. The folder's `sources.md` is no overlay: it holds where each rule came from, and only `do` and `library learn` write or read it. Open overlays by name, never with a pattern over the folder. `signals.md` gives the form of an entry and how one is reworded and retired (**Overlay entries**).
 
-```markdown
-# Overlay: {name}
+**Step** names where the rule applies: a heading of the file, and `{n}` a numbered item or a bullet's bold lead-in under it, such as `skills/do/SKILL.md → The loop 4` or `agents/auditor.md → What to check 4`. A **build step** is `skills/do/SKILL.md → The loop` items 1 to 5, or any heading of `skills/do/worktree.md`.
 
-## {rule title}
-**Step**: {file under the plugin root} → {heading}{ {n}}
-**Class**: {class-slug}
-**Added**: {YYYY-MM-DD} — cpm-next {version}
-**Source**: {signal reference}, … | {former path} → "{heading or opening words}", …
-**Reworded**: {YYYY-MM-DD} — {signal reference}, …
-
-{The rule: what the reader does at that step in this repository, written to stand on its own.}
-```
-
-- **Step** names where the rule applies: a heading of the file, and `{n}` a numbered item or a bullet's bold lead-in under it, such as `skills/do/SKILL.md → The loop 4` or `agents/auditor.md → What to check 4`. A **build step** is `skills/do/SKILL.md → The loop` items 1 to 5, or any heading of `skills/do/worktree.md`.
-- **Class** is chosen by the slug rule in **Signals**.
-- **Added** gives the day the rule was written and the `version` in the installed plugin's `.claude-plugin/plugin.json`, the release whose text the `**Step**` was read against.
-- **Source** gives, for a rule `do` wrote, the signal references of its candidate; for a rule `library learn` converted, each item converted: a signal's reference, and `{former path} → "{heading or opening words}"` for any other item, kept as provenance after that item is deleted.
-- **Reworded** is appended at each rewording or narrowing, naming the signals that led to it, with the rule text rewritten in place; an entry never reworded has none.
-- A rule is retired by deleting its entry.
-
-**Precedence.** `CLAUDE.md` wins over an overlay rule, and an overlay rule wins over the plugin's own text and over `docs/library/`. Between two overlay rules that disagree, the one whose latest `**Added**` or `**Reworded**` date is later wins; on the same date, the one later in its file, and between two files, the one in the file later in the list of names above.
+**Precedence.** `CLAUDE.md` wins over an overlay rule, and an overlay rule wins over the plugin's own text and over `docs/library/`. Between two overlay rules that disagree, the one whose latest `**Added**` or `**Reworded**` date is later wins; on the same date, the one later in its file, and between two files, the one in the file later in the list of names above. A `**Reworded**` line that names signals after its date is read for its date, wherever it stands in the rule.
 
 **Readers.** Each reader reads the overlays its row gives, and applies each rule at the step the rule names:
 
@@ -242,28 +203,12 @@ An overlay holds the rules one repository adds to a cpm-next skill or agent. The
 | `do` | `do`; `plan` whenever it writes or edits a criterion, a small change's record included |
 | `auditor` agent | `auditor`, `do` |
 | `test-writer` agent | `test-writer` |
-| `do`'s recurrence check (**Signals** in `do`) | all five |
+| `do`'s recurrence check (**Signals** in `do`) | all five, and `sources.md` when it says |
 
 **Report lines.** Two lines the readers write, in these forms:
 
 - `Applied: {overlay path} → "{heading}"{ — overrides {skill} {step}}`, one for each rule the reader applied (it reached the step the rule names and acted on the rule there), in its closing report under the heading the reader names. ` — overrides {skill} {step}` is added where the rule departs from the plugin's text, `{skill}` the skill or agent and `{step}` the rule's `**Step**` heading and item.
 - The start-up line, written by a reader that names it when it starts: `{n} items wait to become overlay rules: run /cpm-next:library learn`, `{n}` the count of the items `library` **Learn** collects. The reader then carries on. It is not written when the count is zero.
-
-## Discussion record from `do`
-
-In the plugin's own repository, `do` writes the candidate plugin changes the user says yes to into one discussion record per run, `docs/discussions/{nn}-discussion-{slug}.md`, numbered as **Numbering** says, for `/cpm-next:plan`. The record is created at the run's first yes, and each later yes in the same run is appended to it:
-
-```markdown
-# Discussion: {Title}
-
-**Date**: {YYYY-MM-DD}
-**Status**: Concluded
-
-## {cpm-next file} → {step}
-**Signals**: {signal reference}, …
-
-{The change proposed.}
-```
 
 ## Amending an existing artefact
 
