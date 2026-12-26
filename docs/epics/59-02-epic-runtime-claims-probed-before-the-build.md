@@ -19,7 +19,7 @@
 **Amended**: the contract's word ceiling 3,900 → 4,000 (2026-11-16) — cited: spec 59 NFR1 as amended  
 **Amended**: `do/SKILL.md`'s ceiling 7,450 → 7,550 and the contract's 4,000 → 4,100 (2026-11-16) — cited: spec 59 NFR1 as amended
 
-**Signal**: definition-in-two-places — project — step 1 restated the contract's `**Started**` gate as "started under 0.22.0", which reads as the opposite gate or as 0.22.0 only (cpm-next/skills/do/SKILL.md:61, audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is stated once; every other place refers to it and carries none of its terms" (the gate was restated, differently)  
+**Signal**: definition-in-two-places — project — step 1 restated the contract's `**Started**` gate as "started under 0.22.0", which reads as the opposite gate or as 0.22.0 only (cpm-next/skills/do/SKILL.md:61, audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is stated once; every other place refers to it and carries none of its terms" (the gate was restated, differently) — promoted 2026-12-26  
 
 **Acceptance Criteria**:
 

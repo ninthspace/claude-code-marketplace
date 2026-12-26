@@ -14,7 +14,7 @@
 **Status**: Complete  
 **Blocked by**: —  
 **Satisfies**: FR7, NFR2, NFR4  
-**Signal**: fix-not-carried-through — project — the docs gained the audit count and the Found stories at some places that describe **Changed** and **Found** and not at their neighbours (the presentation's headings note), and the README stated Found's stories more broadly than the skill (`cpm-next/README.md:113`, `cpm-next-presentation.html:670`, audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a change made at one place and not the places beside it)  
+**Signal**: fix-not-carried-through — project — the docs gained the audit count and the Found stories at some places that describe **Changed** and **Found** and not at their neighbours (the presentation's headings note), and the README stated Found's stories more broadly than the skill (`cpm-next/README.md:113`, `cpm-next-presentation.html:670`, audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a change made at one place and not the places beside it) — promoted 2026-12-26  
 **Test run**: 2 (2 full, 0 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 177 passed, 0 failed — tree f346225bf8f229ac4e8bcf2eab255517e47d782c — closes epic; untested: the three guides, plugin.json, marketplace.json — cpm-next-training-guide.html → deferred full run; cpm-next-onboarding.html → deferred full run; cpm-next-presentation.html → deferred full run; cpm-next/.claude-plugin/plugin.json → deferred full run; .claude-plugin/marketplace.json → deferred full run  
 **Audit**: pass (2026-11-12), 2 findings fixed
 

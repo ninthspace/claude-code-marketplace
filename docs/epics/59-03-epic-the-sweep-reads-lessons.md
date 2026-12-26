@@ -45,7 +45,7 @@
 **Audit**: pass (2026-11-16), 2 findings fixed  
 **Amended**: `declined` rows, the version on a recurring signal, planted cases in a scratch repository, a mixed group and the must-not-change control (2026-11-15) — cited: docs/reviews/16-review-lessons-reach-cpm-next.md
 
-**Signal**: definition-in-two-places — project — whether a recurring signal is covered was stated in two sweep.md bullets that disagreed, and the `project` signal's version rule twice in the contract (cpm-next/skills/library/sweep.md **Fixed rows**, cpm-next/shared/artifacts.md:217; audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is stated once; every other place refers to it and carries none of its terms" (each rule was stated twice, the copies disagreeing)  
+**Signal**: definition-in-two-places — project — whether a recurring signal is covered was stated in two sweep.md bullets that disagreed, and the `project` signal's version rule twice in the contract (cpm-next/skills/library/sweep.md **Fixed rows**, cpm-next/shared/artifacts.md:217; audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is stated once; every other place refers to it and carries none of its terms" (each rule was stated twice, the copies disagreeing) — promoted 2026-12-26  
 
 **Acceptance Criteria**:
 

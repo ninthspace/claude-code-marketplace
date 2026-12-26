@@ -16,7 +16,7 @@
 **Satisfies**: NFR2  
 **Test run**: 2 (2 full, 0 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 175 passed, 0 failed — tree 95dd84d7e793babb39ba4b3d38d30f365af8aafe — closes epic; wide reach: cpm-next-progress/.claude-plugin/plugin.json, .claude-plugin/marketplace.json (config); untested: cpm-next-training-guide.html, cpm-next-onboarding.html, cpm-next-presentation.html — each → deferred full run  
 **Audit**: pass (2026-11-11), 1 finding fixed  
-**Signal**: fix-not-carried-through — project — the README gave 760 px as the width that hides Model and Effort, where 55-02 Story 1's audit fix had moved it to 900 px (README.md CPM Next Progress, 55-03 S1 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a fixed fact left in its old form in a second place)
+**Signal**: fix-not-carried-through — project — the README gave 760 px as the width that hides Model and Effort, where 55-02 Story 1's audit fix had moved it to 900 px (README.md CPM Next Progress, 55-03 S1 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a fixed fact left in its old form in a second place) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 

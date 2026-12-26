@@ -16,7 +16,7 @@
 **Audit**: pass (2026-11-16), 4 findings fixed  
 **Amended**: as the epic's line (2026-11-15) — cited: docs/reviews/16-review-lessons-reach-cpm-next.md
 
-**Signal**: fix-not-carried-through — project — the README's sweep description and upgrade note lagged the 0.22.0 text (the `process`-signal case, what `sweep add {folder}` adds, who adds a `declined` row) and the training guide kept the singular independent-tests check (cpm-next/README.md:20, :140, :202; cpm-next-training-guide.html:424, :967; audit rounds 1 and 2) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (the release text stopped short of neighbours that restate the rules) — stopped: Repeat; settled at the user's decision (2026-11-16), audited a fourth time  
+**Signal**: fix-not-carried-through — project — the README's sweep description and upgrade note lagged the 0.22.0 text (the `process`-signal case, what `sweep add {folder}` adds, who adds a `declined` row) and the training guide kept the singular independent-tests check (cpm-next/README.md:20, :140, :202; cpm-next-training-guide.html:424, :967; audit rounds 1 and 2) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (the release text stopped short of neighbours that restate the rules) — stopped: Repeat; settled at the user's decision (2026-11-16), audited a fourth time — promoted 2026-12-26  
 
 **Acceptance Criteria**:
 

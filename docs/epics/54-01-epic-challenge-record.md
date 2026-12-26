@@ -15,7 +15,7 @@
 **Audit**: pass (2026-11-10), 2 findings fixed  
 **Blocked by**: —  
 **Satisfies**: FR1, FR3, FR4, FR7, NFR1, NFR3  
-**Signal**: spec-drift — project — the Evidence for the history check said the grep gave no hit while it gave one (`artifacts.md:231`, "in place of"), and the template showed the merged-name form on one bullet of three (audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson)  
+**Signal**: spec-drift — project — the Evidence for the history check said the grep gave no hit while it gave one (`artifacts.md:231`, "in place of"), and the template showed the merged-name form on one bullet of three (audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson) — promoted 2026-12-26  
 **Test run**: 0 (0 full, 0 targeted) — none — prose only: `cpm-next/shared/artifacts.md` is read by no code, test or config
 
 **Acceptance Criteria**:

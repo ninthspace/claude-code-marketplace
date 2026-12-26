@@ -15,7 +15,7 @@
 **Audit**: pass (2026-11-10), 5 findings fixed  
 **Blocked by**: —  
 **Satisfies**: FR8, NFR2, NFR3  
-**Signal**: fix-not-carried-through — project — the first pass over the guides left the training guide's pivot line (1361) and the "(optional)" label in README 92, guide 384 and the presentation card on the old flow, and the maintenance record named a status test that does not exist (audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (the same class, a library lesson)  
+**Signal**: fix-not-carried-through — project — the first pass over the guides left the training guide's pivot line (1361) and the "(optional)" label in README 92, guide 384 and the presentation card on the old flow, and the maintenance record named a status test that does not exist (audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (the same class, a library lesson) — promoted 2026-12-26  
 **Test run**: 1 (1 full, 0 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 124 passed, 0 failed — tree 3403352584fc86c16eb1063f2969ce5bad187156 — closes epic; untested: the three guides, plugin.json, marketplace.json — cpm-next-training-guide.html → deferred full run; cpm-next-onboarding.html → deferred full run; cpm-next-presentation.html → deferred full run; cpm-next/.claude-plugin/plugin.json → deferred full run; .claude-plugin/marketplace.json → deferred full run
 
 **Acceptance Criteria**:

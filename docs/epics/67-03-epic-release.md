@@ -15,7 +15,7 @@ The test command is `node --test 'session-dashboard/server/**/*.test.ts'` from t
 **Effort**: low  
 **Amended**: the root README's stale paragraph named and caught by the grep (2026-12-25) — cited: docs/reviews/25-review-session-board-epics.md  
 **Started**: cpm-next 0.28.0 (2026-12-26)  
-**Signal**: evidence-overstated — the README said that an empty column narrows or is left out, which Needs you never does, under an `Evidence` line saying the section was checked against the page (session-dashboard/README.md **Wide and narrow**; audit 1) — recurs: docs/epics/67-02-epic-the-board.md → Story 3 → evidence-overstated (evidence that claims more than was checked)  
+**Signal**: evidence-overstated — the README said that an empty column narrows or is left out, which Needs you never does, under an `Evidence` line saying the section was checked against the page (session-dashboard/README.md **Wide and narrow**; audit 1) — recurs: docs/epics/67-02-epic-the-board.md → Story 3 → evidence-overstated (evidence that claims more than was checked) — promoted 2026-12-26  
 **Test run**: 3 (1 full, 2 targeted) — full — node --test 'session-dashboard/server/**/*.test.ts': 423 passed, 0 failed in 19s — tree b5fe2ebcdc4da2c23f39a535a2cf0b5cb4ca8d3b — closes spec; deferred: session-dashboard/.claude-plugin/plugin.json; deferred: .claude-plugin/marketplace.json; flaky: a refresh of ten sessions in five repositories, with transcripts and epic docs cached, has a median under 200 ms over five runs — node --test: every test  
 **Audit**: pass (2026-12-26), 1 findings fixed  
 

@@ -16,7 +16,7 @@ All page work is in `cpm-next-progress/page/tracker.html`. Stories 1–5 edit th
 **Satisfies**: FR5  
 **Test run**: 3 (1 full, 2 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 148 passed, 0 failed — tree 7174c8e4a02001b92df4fc6f9bbb7a2165c3e447 — untested: cpm-next-progress/page/tracker.html (read by `register.ts` `prepare` and written out; no test runs it); wide reach: cpm-next-progress/hooks/fixtures/tracker-harness.html (fixtures) — cpm-next-progress/page/tracker.html → deferred full run; cpm-next-progress/hooks/fixtures/tracker-harness.html → deferred full run  
 **Audit**: pass (2026-11-11), 2 findings fixed  
-**Signal**: instance-not-rule — project — the layout was checked at the three named widths only and left Title 34 px wide at 760 px, and the blocker rule read every `Epic …` token as a resolved epic (cpm-next-progress/page/tracker.html, 55-02 S1 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is checked over every case its requirement covers, not the one in front of you" (a rule written for the cases in view and stopping short of what FR5 covers)
+**Signal**: instance-not-rule — project — the layout was checked at the three named widths only and left Title 34 px wide at 760 px, and the blocker rule read every `Epic …` token as a resolved epic (cpm-next-progress/page/tracker.html, 55-02 S1 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A rule is checked over every case its requirement covers, not the one in front of you" (a rule written for the cases in view and stopping short of what FR5 covers) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 
@@ -55,7 +55,7 @@ All page work is in `cpm-next-progress/page/tracker.html`. Stories 1–5 edit th
 **Test run**: 2 (1 full, 1 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 158 passed, 0 failed — tree 6874a3b20d9777a7c3f229257d49ac1841e24601 — untested: cpm-next-progress/page/tracker.html; wide reach: cpm-next-progress/hooks/fixtures/tracker-harness.html (fixtures) — cpm-next-progress/page/tracker.html → deferred full run; cpm-next-progress/hooks/fixtures/tracker-harness.html → deferred full run  
 **Audit**: pass (2026-11-11)  
 **Amended**: the Needs you total's redraw on a late meta is checked with Story 3, which builds the total; this story checks the Time cells and the detail (2026-11-11) — cited: 55-02 Story 3, second criterion (the summary's total of `needs` plus `unmatched`)  
-**Signal**: spec-drift — project — a criterion asked Story 2 to check the redraw of the Needs you total, which Story 3 builds (docs/epics/55-02-epic-split-view-page.md Story 2, last criterion) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (a criterion that cannot hold with a sibling story's criteria)
+**Signal**: spec-drift — project — a criterion asked Story 2 to check the redraw of the Needs you total, which Story 3 builds (docs/epics/55-02-epic-split-view-page.md Story 2, last criterion) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (a criterion that cannot hold with a sibling story's criteria) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 
@@ -145,7 +145,7 @@ All page work is in `cpm-next-progress/page/tracker.html`. Stories 1–5 edit th
 **Satisfies**: NFR3  
 **Test run**: 3 (1 full, 2 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 175 passed, 0 failed — tree 50a8865c2d0c20865fb323812da08a67f42cf3ce — closes epic; untested: cpm-next-progress/page/tracker.html — cpm-next-progress/page/tracker.html → deferred full run  
 **Audit**: pass (2026-11-11), 1 finding fixed  
-**Signal**: fix-not-carried-through — project — the contrast fix muted every cell of a Complete row, the Model cell included, and so broke Story 1's criterion that an observed model shows in the body colour (cpm-next-progress/page/tracker.html:90, 55-02 S5 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a change checked against its own criteria and not the sibling criteria that read the same cells)
+**Signal**: fix-not-carried-through — project — the contrast fix muted every cell of a Complete row, the Model cell included, and so broke Story 1's criterion that an observed model shows in the body colour (cpm-next-progress/page/tracker.html:90, 55-02 S5 audit round 1) — recurs: docs/library/01-library-lessons-learned.md → "A fix lands at one place; the same fault stays at its neighbours" (a change checked against its own criteria and not the sibling criteria that read the same cells) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 
@@ -172,7 +172,7 @@ All page work is in `cpm-next-progress/page/tracker.html`. Stories 1–5 edit th
 **Test run**: 2 (1 full, 1 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 175 passed, 0 failed — tree 50a8865c2d0c20865fb323812da08a67f42cf3ce — closes epic; wide reach: cpm-next-progress/hooks/register.ts (boot-time registration); wide reach: cpm-next-progress/hooks/fixtures/tracker-epics.ts, tracker-data.ts, tracker-harness.html (fixtures) — cpm-next-progress/hooks/progress.ts → hooks/progress.test.ts, hooks/timing.test.ts, hooks/waiting.test.ts, hooks/testrun.test.ts, hooks/register.test.ts; cpm-next-progress/hooks/progress.test.ts, register.test.ts → themselves; cpm-next-progress/hooks/register.ts and the fixtures → deferred full run  
 **Audit**: pass (2026-11-11)  
 **Inline change**: the last criterion's 5-row fixture is the harness's `f=data`, read from `tracker-data.ts`, beside Story 1's hand-written `f=five`, whose rows Stories 1–4's evidence cites (2026-11-11)  
-**Signal**: spec-drift — project — the last criterion named the harness's 5-row fixture as the one read from `tracker-data.ts`, while Stories 1–4's evidence cites that fixture's hand-written rows (docs/epics/55-02-epic-split-view-page.md Story 6) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (a criterion that cannot hold with sibling stories' evidence)
+**Signal**: spec-drift — project — the last criterion named the harness's 5-row fixture as the one read from `tracker-data.ts`, while Stories 1–4's evidence cites that fixture's hand-written rows (docs/epics/55-02-epic-split-view-page.md Story 6) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (a criterion that cannot hold with sibling stories' evidence) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 

@@ -13,8 +13,8 @@
 **Started**: cpm-next 0.28.0 (2026-12-26)  
 **Test run**: 3 (2 full, 1 targeted) — full — node --test 'session-dashboard/server/**/*.test.ts': 426 passed, 0 failed in 19s — tree c34cf488002c82cb60e864f3b25cd9f11a12f4f8 — small change — node --test: every test  
 **Audit**: pass (2026-12-26), 2 findings fixed  
-**Signal**: check-cannot-fail — the keyboard-focus test read the selector given to a stub that found nothing, so it passed with the page's focus call removed (audit 1, criterion 5) — recurs: docs/epics/67-02-epic-the-board.md → Story 3 → check-cannot-fail (a test that stays green when what it guards is broken)  
-**Signal**: evidence-overstated — the browser record gave no URL, steps or page text (audit 1, criterion 6) — recurs: docs/epics/67-03-epic-release.md → Story 1 → evidence-overstated (evidence that claims more than it shows)  
+**Signal**: check-cannot-fail — the keyboard-focus test read the selector given to a stub that found nothing, so it passed with the page's focus call removed (audit 1, criterion 5) — recurs: docs/epics/67-02-epic-the-board.md → Story 3 → check-cannot-fail (a test that stays green when what it guards is broken) — promoted 2026-12-26  
+**Signal**: evidence-overstated — the browser record gave no URL, steps or page text (audit 1, criterion 6) — recurs: docs/epics/67-03-epic-release.md → Story 1 → evidence-overstated (evidence that claims more than it shows) — promoted 2026-12-26  
 
 **Acceptance Criteria**:
 

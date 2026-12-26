@@ -97,7 +97,7 @@
 **Effort**: high  
 **Test run**: 0 (0 full, 0 targeted) — none — cpm-next/skills/do/repeats.md → deferred full run; cpm-next/skills/do/SKILL.md → deferred full run; cpm-next/shared/artifacts.md → deferred full run  
 **Audit**: pass (2026-12-09), 1 findings fixed  
-**Signal**: case-unhandled — the question's second answer was defined as the next option that fits, which a case-1 proposal (two options, either recommended) does not have, so its other option could be left out (cpm-next/skills/do/repeats.md **The question**; audit 1) — recurs: docs/epics/61-01-epic-the-evidence-first.md → Story 1 → case-unhandled (a rule written for one path that leaves another reachable path with no handling)  
+**Signal**: case-unhandled — the question's second answer was defined as the next option that fits, which a case-1 proposal (two options, either recommended) does not have, so its other option could be left out (cpm-next/skills/do/repeats.md **The question**; audit 1) — recurs: docs/epics/61-01-epic-the-evidence-first.md → Story 1 → case-unhandled (a rule written for one path that leaves another reachable path with no handling) — promoted 2026-12-26  
 **Amended**: rewritten for spec 64's amended FR4: the route in `do/repeats.md`; the top two options, `No — decline` and `Leave it for now`; when (a) and (b) fit; how an effort rule is matched; retired-rule naming; the contract's `**Reworded**` line; fixed grep strings; blocked by Stories 1 and 2, which edit the same files; its share of NFR2 (2026-12-09) — cited: docs/reviews/21-review-fewer-standing-instructions-epics.md
 
 **Acceptance Criteria**:

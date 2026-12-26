@@ -16,7 +16,7 @@
 **Audit**: pass (2026-11-10), 3 findings fixed — the last fix was not audited, at the user's decision  
 **Blocked by**: Story 2 (plan passes the scope form `review` defines)  
 **Satisfies**: FR1, FR2, FR3, FR4, FR5, NFR1, NFR3  
-**Signal**: spec-drift — project — the criterion said **Written** lists the review record, but **Written** is printed before the review runs and only **Next** was restated afterwards (audit round 1, `plan/SKILL.md:65,68`) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson)  
+**Signal**: spec-drift — project — the criterion said **Written** lists the review record, but **Written** is printed before the review runs and only **Next** was restated afterwards (audit round 1, `plan/SKILL.md:65,68`) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson) — promoted 2026-12-26  
 **Test run**: 1 (1 full, 0 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 124 passed, 0 failed — tree 737789080b265d73fec49b55c2b520ef46981ed6 — closes epic; untested: cpm-next/skills/plan/SKILL.md — cpm-next/skills/plan/SKILL.md → deferred full run
 
 **Acceptance Criteria**:
@@ -54,7 +54,7 @@
 **Blocked by**: —  
 **Satisfies**: FR6, FR7, NFR1, NFR3  
 **Inline change**: criterion 1 ties the exclusion of `Withdrawn` and `Superseded` to the epic, not the story (2026-11-10)  
-**Signal**: spec-drift — project — criterion 1 and the review row said 'a Pending story that is not Withdrawn or Superseded', which excludes nothing since the exclusion is about the epic; Withdrawn epics 47-06, 48-08, 49-07 and 51-03 still carry Pending stories (audit round 1, `review/SKILL.md:18`) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson)  
+**Signal**: spec-drift — project — criterion 1 and the review row said 'a Pending story that is not Withdrawn or Superseded', which excludes nothing since the exclusion is about the epic; Withdrawn epics 47-06, 48-08, 49-07 and 51-03 still carry Pending stories (audit round 1, `review/SKILL.md:18`) — recurs: docs/library/01-library-lessons-learned.md → "A criterion's factual claim is checked against the code and its sibling criteria before the epic runs" (the same class, now a library lesson) — promoted 2026-12-26  
 **Test run**: 1 (1 full, 0 targeted) — full — `claude plugin test` (cpm-next, cpm-next-models, cpm-next-progress, whats-next): 124 passed, 0 failed — tree 4dd0d31a97edfe09a2f0ea1d623e052eb2643eee — untested: cpm-next/skills/review/SKILL.md; untested: cpm-next/skills/status/SKILL.md — cpm-next/skills/review/SKILL.md → deferred full run; cpm-next/skills/status/SKILL.md → deferred full run
 
 **Acceptance Criteria**:

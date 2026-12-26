@@ -21,7 +21,7 @@ The walk records live in `{git common dir}/cpm-next/checks/62/` (from `git rev-p
 
 **Signal**: rule-reads-two-ways — project — the N3 fix said an item an overlay rule states is never dropped, while **Already held** still asked for the same `**Class**`, so an item a rule of another class states had neither route (cpm-next/skills/library/SKILL.md:47 against :48; audit 1) — cpm-next 0.24.0 — recurs: docs/epics/62-02-epic-readers-apply-overlays.md → Story 1 → rule-reads-two-ways (two sentences of one skill giving one input two readings) — raised 2026-12-04 — promoted 2026-12-04  
 **Signal**: fix-not-carried-through — project — the walks' fixes changed text that Complete criteria and Evidence lines in 62-01, 62-03 and 62-04 described, and those were not updated (audit 1) — cpm-next 0.24.0 — recurs: docs/epics/60-03-epic-release-0-23.md → Story 1 → fix-not-carried-through (a change made at one place and not carried to the records that state it) — raised 2026-12-04 — promoted 2026-12-04  
-**Signal**: evidence-unrecorded — project — criterion 4's Evidence cited a second search pass whose output was not kept (audit 1) — cpm-next 0.24.0 — recurs: docs/library/01-library-lessons-learned.md → "A walk-through's evidence claims only the agreement its runs show" (evidence claiming a run with no record)
+**Signal**: evidence-unrecorded — project — criterion 4's Evidence cited a second search pass whose output was not kept (audit 1) — cpm-next 0.24.0 — recurs: docs/library/01-library-lessons-learned.md → "A walk-through's evidence claims only the agreement its runs show" (evidence claiming a run with no record) — promoted 2026-12-26
 
 **Acceptance Criteria**:
 
@@ -63,7 +63,7 @@ The walk records live in `{git common dir}/cpm-next/checks/62/` (from `git rev-p
 **Test run**: 3 (3 full, 0 targeted) — full — claude plugin test cpm-next: 15 passed, 0 failed in 0.62s; claude plugin test cpm-next-models: 20 passed, 0 failed in 0.63s; claude plugin test cpm-next-progress: 109 passed, 0 failed in 1.53s; claude plugin test whats-next: 35 passed, 0 failed in 0.62s — tree 631eae6166b28128682667d679dc1388c62a4a26 — untested: cpm-next/.claude-plugin/plugin.json, .claude-plugin/marketplace.json — cpm-next/.claude-plugin/plugin.json, .claude-plugin/marketplace.json → deferred full run    
 **Audit**: pass (2026-12-04), 1 finding fixed
 
-**Signal**: spec-drift — project — the maintenance overlay entry met the story's wording but not FR15's "the path, the `## {rule title}` entries, and the field lines", which the criterion had dropped (docs/maintenance/README.md:102; audit 1) — cpm-next 0.24.0 — recurs: docs/epics/62-04-epic-library-learn-and-status.md → Story 2 → spec-drift (a criterion that says less than its requirement) — raised 2026-12-04
+**Signal**: spec-drift — project — the maintenance overlay entry met the story's wording but not FR15's "the path, the `## {rule title}` entries, and the field lines", which the criterion had dropped (docs/maintenance/README.md:102; audit 1) — cpm-next 0.24.0 — recurs: docs/epics/62-04-epic-library-learn-and-status.md → Story 2 → spec-drift (a criterion that says less than its requirement) — raised 2026-12-04 — promoted 2026-12-26
 
 **Acceptance Criteria**:
 
